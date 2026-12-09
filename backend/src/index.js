@@ -316,15 +316,18 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
 
     y += 10;
 
-    // --- TOTALS (Neeche wale boxes) ---
+        // --- TOTALS (Neeche wale boxes) ---
     doc.rect(40, y, 250, 25).fill(green);
     doc.fillColor('white').font('Helvetica-Bold').text('TOTAL EARNINGS', 40, y + 8, { width: 190 });
     doc.text(`AED ${formatAmt(p.gross_salary)}`, 230, y + 8, { width: 60, align: 'right' });
 
+    // Red box (Total Deductions)
     doc.rect(305, y, 250, 25).fill(red);
-    doc.text('TOTAL DEDUCTIONS', 305, y + 8, { width: 190 });
-    // DEDUCTIONS KA TOTAL (Agar null hai toh 0.00 dikhayega)
-    doc.text(`AED ${formatAmt(p.total_deductions)}`, 495, y + 8, { width: 60, align: 'right' });
+    doc.fillColor('white').font('Helvetica-Bold').text('TOTAL DEDUCTIONS', 305, y + 8, { width: 190 });
+    
+    // Yahan hum check kar rahe hain ke amount hai ya nahi
+    const finalDeductions = p.total_deductions || (p.gross_salary && p.net_salary_payable ? (parseFloat(p.gross_salary) - parseFloat(p.net_salary_payable)).toFixed(2) : '0.00');
+    doc.text(`AED ${formatAmt(finalDeductions)}`, 495, y + 8, { width: 60, align: 'right' });
 
     y += 45;
 
