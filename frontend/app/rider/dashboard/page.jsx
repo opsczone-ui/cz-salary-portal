@@ -1,0 +1,95 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import axios from 'axios';
+
+export default function RiderDashboard() {
+  const router = useRouter();
+  const [rider, setRider] = useState(null);
+  const [payslips, setPayslips] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const riderInfo = localStorage.getItem('rider_info');
+    if (!riderInfo) {
+      router.push('/rider');
+      return;
+    }
+    const parsedRider = JSON.parse(riderInfo);
+    setRider(parsedRider);
+
+    const fetchPayslips = async () => {
+      try {
+        const res = await axios.get(`http://localhost:5000/api/rider/payslips/${parsedRider.rider_id}`);
+        setPayslips(res.data.payslips);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPayslips();
+  }, [router]);
+
+  const handleLogout = () => {
+    localStorage.removeItem('rider_info');
+    router.push('/rider');
+  };
+
+  if (loading) return <div className="min-h-screen bg-gray-100 flex items-center justify-center text-xl font-bold">Loading...</div>;
+  if (!rider) return null;
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+            <nav className="bg-green-600 text-white p-4 shadow-lg">
+        <div className="flex justify-between items-center w-full">
+          
+          {/* Left Side: Rider Info */}
+          <div>
+            <h1 className="font-bold text-lg">Welcome, {rider.name}</h1>
+            <p className="text-xs text-green-200">Rider ID: {rider.rider_id}</p>
+          </div>
+
+          {/* Center: Owner Name */}
+          <div className="absolute left-1/2 transform -translate-x-1/2">
+            <span className="text-lg font-bold text-white tracking-wide">
+              OWNER: M D SHAKEEL
+            </span>
+          </div>
+
+          {/* Right Side: Logout Button */}
+          <div>
+            <button onClick={handleLogout} className="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg text-sm font-bold shadow-md">
+              Logout
+            </button>
+          </div>
+
+        </div>
+      </nav>
+      <div className="p-6 max-w-4xl mx-auto">
+        <h2 className="text-xl font-bold text-gray-800 mb-4">Your Payslips</h2>
+        
+        {payslips.length === 0 ? (
+          <p className="text-gray-500">Abhi koi payslip available nahi hai.</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {payslips.map((p) => (
+              <div key={p.id} className="bg-white p-5 rounded-xl shadow border border-gray-100 flex justify-between items-center">
+                <div>
+                  <h3 className="font-bold text-lg text-gray-800">{p.month_label}</h3>
+                  <p className="text-sm text-gray-500 mt-1">Net Salary: <span className="font-bold text-green-600">AED {p.net_salary_payable}</span></p>
+                </div>
+                <button 
+                  onClick={() => window.open(`http://localhost:5000/api/rider/payslip/${p.id}/pdf`, '_blank')}
+                  className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-green-700"
+                >
+                  Download PDF
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
