@@ -287,7 +287,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     
     doc.rect(305, tableY, 250, 25).fill(red);
     doc.text('DEDUCTIONS', 305, tableY + 8, { align: 'center', width: 250 });
-
+doc.fillColor('white').fontSize(10).font('Helvetica-Bold').text('DEDUCTIONS', 305, tableY + 8, { align: 'center', width: 250 });
     // --- TABLE ROWS ---
     doc.fillColor('black').fontSize(9).font('Helvetica');
     let y = tableY + 35;
@@ -304,9 +304,9 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
 
     drawRow('Pickup Counts', p.pickups_count, 'Vehicle Salik', p.vehicle_salik);
     drawRow('Dropoff Counts', p.dropoffs_count, 'Less Order Penalty', p.less_order_penalty);
-    drawRow('Pickup Payment', p.pickup_cost, 'Late Login Penalty', p.late_login_penalty);
-    drawRow('Dropoff Payment', p.dropoff_cost, 'Company Loan', p.company_loan);
-    drawRow('Distance Amount', p.distance_amount, 'Operating Permits', p.operating_permits);
+    drawRow('Pickup Payment', p.pickup_cost || p.pickuppayment, 'Late Login Penalty', p.late_login_penalty);
+drawRow('Dropoff Payment', p.dropoff_cost || p.dropoffpayment, 'Company Loan', p.company_loan);
+drawRow('Distance Amount', p.distance_amount || p.distanceamount, 'Operating Permits', p.operating_permits);
     drawRow('Rider Incentive', p.rider_incentive, 'COD Penalty', p.cod_penalty);
     drawRow('Return Trips', p.return_order, 'Sim Extra Usage', p.sim_extra_usage);
     drawRow('Special Projects', p.special_projects, 'Negative Salary', p.negative_salary);
