@@ -1,0 +1,38 @@
+# Query: http://process.env.next_public_api_url
+# Flags: WordMatch
+# ContextLines: 1
+
+7 results - 5 files
+
+frontend\app\dashboard\page.tsx:
+  31      try {
+  32:       const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/upload-excel`, formData);
+  33        alert(res.data.message);
+
+frontend\app\dashboard\add-user\page.jsx:
+  18      try {
+  19:       await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/add-user`, formData);
+  20        setMessage('✅ User successfully add ho gaya!');
+
+frontend\app\dashboard\payslips\page.jsx:
+  11        try {
+  12:         const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/payslips`);
+  13          setPayslips(res.data.payslips || []);
+
+  77                        <button 
+  78:                         onClick={() => window.open(`${process.env.NEXT_PUBLIC_API_URL}/api/rider/payslip/${p.id}/pdf`, '_blank')}
+  79                          className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-700"
+
+frontend\app\rider\page.jsx:
+  16      try {
+  17:       const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/rider/login`, {
+  18          rider_id: riderId,
+
+frontend\app\rider\dashboard\page.jsx:
+  22        try {
+  23:         const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/rider/payslips/${parsedRider.rider_id}`);
+  24          setPayslips(res.data.payslips);
+
+  82                  <button 
+  83:                   onClick={() => window.open(`${process.env.NEXT_PUBLIC_API_URL}/api/rider/payslip/${p.id}/pdf`, '_blank')}
+  84                    className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-green-700"
