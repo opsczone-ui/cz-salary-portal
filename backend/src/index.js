@@ -9,12 +9,17 @@ require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+app.use(cors({
+  origin: "https://cz-salary-portal.vercel.app",
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  credentials: true
+}));
+
+// Yeh 2 lines add karein:
 app.use(express.json());
 const upload = multer({ storage: multer.memoryStorage() });
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-
 // 1. Admin Login
 app.post('/api/admin/login', async (req, res) => {
   try {
