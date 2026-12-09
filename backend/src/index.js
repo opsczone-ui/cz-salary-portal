@@ -36,7 +36,7 @@ app.post('/api/admin/login', async (req, res) => {
   } catch (err) { res.status(500).json({ success: false, message: 'Server error' }); }
 });
 
-// 2. Excel Upload (Ultra Fast)
+// 2. Excel Upload
 app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ success: false, message: 'File nahi mili' });
@@ -78,10 +78,11 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
 
       const netSalary = parseAmt(cleanRow['finalriderpayout'] || cleanRow['netsalarypayable']);
       const grossSalary = parseAmt(cleanRow['netriderpayment'] || cleanRow['grosssalary']);
-      const totalDeductions = grossSalary > netSalary ? grossSalary - netSalary : 0;
+      const totalDeductions = parseAmt(cleanRow['totaldeductions']) || (grossSalary > netSalary ? grossSalary - netSalary : 0);
 
       ridersData.push([riderId, riderName, 'Bike Rider', city]);
-            // Nayi line (Saari details ke saath)
+      
+      // Save all fields to database
       payslipsData.push([
         riderId, monthLabel, grossSalary, totalDeductions, netSalary,
         parseAmt(cleanRow['pickupscount'] || cleanRow['pickups']),
@@ -226,7 +227,7 @@ app.get('/api/rider/payslips/:riderId', async (req, res) => {
   }
 });
 
-// 8. Rider Payslip PDF Download (Professional Design)
+// 8. Rider Payslip PDF Download (Perfect Design)
 app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
   try {
     const { id } = req.params;
@@ -252,6 +253,12 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     const darkBlue = '#0f172a';
     const green = '#10b981';
     const red = '#ef4444';
+
+    // Helper Function for Numbers
+    const formatAmt = (val) => {
+      if (val === null || val === undefined || val === '') return '0.00';
+      return Number(val).toFixed(2);
+    };
 
     // --- HEADER ---
     doc.rect(40, 40, 515, 50).fill(darkBlue);
@@ -287,10 +294,10 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
 
     const drawRow = (leftText, leftValue, rightText, rightValue) => {
       doc.text(leftText, 40, y);
-      doc.text(leftValue ? leftValue.toString() : '0.00', 230, y, { width: 60, align: 'right' });
+      doc.text(formatAmt(leftValue), 230, y, { width: 60, align: 'right' });
       
       doc.text(rightText, 305, y);
-      doc.text(rightValue ? rightValue.toString() : '0.00', 495, y, { width: 60, align: 'right' });
+      doc.text(formatAmt(rightValue), 495, y, { width: 60, align: 'right' });
       
       y += 18;
     };
@@ -309,21 +316,22 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
 
     y += 10;
 
-    // --- TOTALS ---
+    // --- TOTALS (Neeche wale boxes) ---
     doc.rect(40, y, 250, 25).fill(green);
     doc.fillColor('white').font('Helvetica-Bold').text('TOTAL EARNINGS', 40, y + 8, { width: 190 });
-    doc.text(`AED ${p.gross_salary || '0.00'}`, 230, y + 8, { width: 60, align: 'right' });
+    doc.text(`AED ${formatAmt(p.gross_salary)}`, 230, y + 8, { width: 60, align: 'right' });
 
     doc.rect(305, y, 250, 25).fill(red);
     doc.text('TOTAL DEDUCTIONS', 305, y + 8, { width: 190 });
-    doc.text(`AED ${p.total_deductions || '0.00'}`, 495, y + 8, { width: 60, align: 'right' });
+    // DEDUCTIONS KA TOTAL (Agar null hai toh 0.00 dikhayega)
+    doc.text(`AED ${formatAmt(p.total_deductions)}`, 495, y + 8, { width: 60, align: 'right' });
 
     y += 45;
 
     // --- NET SALARY ---
     doc.rect(40, y, 515, 35).fill(green);
     doc.fillColor('white').fontSize(12).text('NET SALARY PAYABLE', 50, y + 10);
-    doc.text(`AED ${p.net_salary_payable || '0.00'}`, 400, y + 10, { width: 145, align: 'right' });
+    doc.text(`AED ${formatAmt(p.net_salary_payable)}`, 400, y + 10, { width: 145, align: 'right' });
 
     // --- FOOTER ---
     y += 60;
@@ -350,5 +358,4 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     res.status(500).json({ success: false, message: 'PDF generate nahi ho payi' });
   }
 });
-
 app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
