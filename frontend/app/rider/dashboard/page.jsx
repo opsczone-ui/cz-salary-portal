@@ -20,7 +20,7 @@ export default function RiderDashboard() {
 
     const fetchPayslips = async () => {
       try {
-        const res = await axios.get(`http://process.env.NEXT_PUBLIC_API_URL/api/rider/payslips/${parsedRider.rider_id}`);
+        const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/rider/payslips/${parsedRider.rider_id}`);
         setPayslips(res.data.payslips);
       } catch (err) {
         console.error(err);
