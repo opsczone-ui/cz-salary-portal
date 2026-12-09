@@ -16,7 +16,7 @@ export default function AddUser() {
     e.preventDefault();
     setMessage(''); setError('');
     try {
-      await axios.post('http://localhost:5000/api/admin/add-user', formData);
+      await axios.post('http://process.env.NEXT_PUBLIC_API_URL/api/admin/add-user', formData);
       setMessage('✅ User successfully add ho gaya!');
       setFormData({ full_name: '', designation: '', email: '', mobile_no: '', role: 'hr', password: '' });
     } catch (err) {

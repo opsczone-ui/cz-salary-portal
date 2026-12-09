@@ -29,7 +29,7 @@ export default function Dashboard() {
     formData.append('file', file);
     setUploading(true);
     try {
-      const res = await axios.post('http://localhost:5000/api/admin/upload-excel', formData);
+      const res = await axios.post('http://process.env.NEXT_PUBLIC_API_URL/api/admin/upload-excel', formData);
       alert(res.data.message);
       setShowModal(false);
     } catch (err) {

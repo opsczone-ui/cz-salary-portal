@@ -14,7 +14,7 @@ export default function RiderLogin() {
     e.preventDefault();
     setError('');
     try {
-      const res = await axios.post('http://localhost:5000/api/rider/login', {
+      const res = await axios.post('http://process.env.NEXT_PUBLIC_API_URL/api/rider/login', {
         rider_id: riderId,
         quiz_code: quizCode
       });

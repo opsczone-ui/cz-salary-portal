@@ -15,7 +15,7 @@ export default function AdminLogin() {
 
     try {
       console.log("Sending login request...");
-      const response = await axios.post('http://localhost:5000/api/admin/login', {
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/login`, {
         email: email.trim(),
         password: password.trim()
       });

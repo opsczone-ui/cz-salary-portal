@@ -20,7 +20,7 @@ export default function RiderDashboard() {
 
     const fetchPayslips = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/rider/payslips/${parsedRider.rider_id}`);
+        const res = await axios.get(`http://process.env.NEXT_PUBLIC_API_URL/api/rider/payslips/${parsedRider.rider_id}`);
         setPayslips(res.data.payslips);
       } catch (err) {
         console.error(err);
@@ -80,7 +80,7 @@ export default function RiderDashboard() {
                   <p className="text-sm text-gray-500 mt-1">Net Salary: <span className="font-bold text-green-600">AED {p.net_salary_payable}</span></p>
                 </div>
                 <button 
-                  onClick={() => window.open(`http://localhost:5000/api/rider/payslip/${p.id}/pdf`, '_blank')}
+                  onClick={() => window.open(`http://process.env.NEXT_PUBLIC_API_URL/api/rider/payslip/${p.id}/pdf`, '_blank')}
                   className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-green-700"
                 >
                   Download PDF

@@ -9,7 +9,7 @@ export default function Payslips() {
   useEffect(() => {
     const fetchPayslips = async () => {
       try {
-        const res = await axios.get('http://localhost:5000/api/admin/payslips');
+        const res = await axios.get('http://process.env.NEXT_PUBLIC_API_URL/api/admin/payslips');
         setPayslips(res.data.payslips || []);
       } catch (err) {
         console.error(err);
@@ -75,7 +75,7 @@ export default function Payslips() {
                     <td className="p-4 text-green-700">AED {p.net_salary_payable}</td>
                     <td className="p-4 text-center">
                       <button 
-                        onClick={() => window.open(`http://localhost:5000/api/rider/payslip/${p.id}/pdf`, '_blank')}
+                        onClick={() => window.open(`http://process.env.NEXT_PUBLIC_API_URL/api/rider/payslip/${p.id}/pdf`, '_blank')}
                         className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-700"
                       >
                         Download PDF
