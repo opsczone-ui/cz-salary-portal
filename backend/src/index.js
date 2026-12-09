@@ -81,7 +81,29 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       const totalDeductions = grossSalary > netSalary ? grossSalary - netSalary : 0;
 
       ridersData.push([riderId, riderName, 'Bike Rider', city]);
-      payslipsData.push([riderId, monthLabel, grossSalary, totalDeductions, netSalary]);
+            // Nayi line (Saari details ke saath)
+      payslipsData.push([
+        riderId, monthLabel, grossSalary, totalDeductions, netSalary,
+        parseAmt(cleanRow['pickupscount'] || cleanRow['pickups']),
+        parseAmt(cleanRow['dropoffscount'] || cleanRow['dropoffs']),
+        parseAmt(cleanRow['pickupcost'] || cleanRow['pickuppayment']),
+        parseAmt(cleanRow['dropoffcost'] || cleanRow['dropoffpayment']),
+        parseAmt(cleanRow['distanceamount']),
+        parseAmt(cleanRow['riderincentive']),
+        parseAmt(cleanRow['returntrips'] || cleanRow['returnorder']),
+        parseAmt(cleanRow['specialprojects']),
+        parseAmt(cleanRow['unpaidincentive']),
+        parseAmt(cleanRow['adjustmentpayment'] || cleanRow['adjustments']),
+        parseAmt(cleanRow['salik']),
+        parseAmt(cleanRow['vehiclesalik']),
+        parseAmt(cleanRow['lessorderpenalty']),
+        parseAmt(cleanRow['lateloginpenalty']),
+        parseAmt(cleanRow['companyloan']),
+        parseAmt(cleanRow['operatingpermits']),
+        parseAmt(cleanRow['codpenalty']),
+        parseAmt(cleanRow['simextrausage']),
+        parseAmt(cleanRow['negativesalary'])
+      ]);
     }
 
     if (ridersData.length > 0) {
@@ -100,8 +122,14 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       for (let i = 0; i < payslipsData.length; i += 1000) {
         const chunk = payslipsData.slice(i, i + 1000);
         const payslipQuery = `
-          INSERT INTO payslips (rider_id, month_label, gross_salary, total_deductions, net_salary_payable) 
-          VALUES ${chunk.map((_, j) => `($${j*5+1}, $${j*5+2}, $${j*5+3}, $${j*5+4}, $${j*5+5})`).join(',')}
+          INSERT INTO payslips (
+            rider_id, month_label, gross_salary, total_deductions, net_salary_payable,
+            pickups_count, dropoffs_count, pickup_cost, dropoff_cost, distance_amount,
+            rider_incentive, return_order, special_projects, unpaid_incentive, adjustment_payment,
+            salik, vehicle_salik, less_order_penalty, late_login_penalty, company_loan,
+            operating_permits, cod_penalty, sim_extra_usage, negative_salary
+          ) 
+          VALUES ${chunk.map((_, j) => `(${Array.from({length: 24}, (_, i) => `$${j*24+i+1}`).join(',')})`).join(',')}
           ON CONFLICT DO NOTHING
         `;
         await pool.query(payslipQuery, chunk.flat());
