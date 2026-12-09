@@ -4,7 +4,7 @@ const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const xlsx = require('xlsx');
-const PDFDocument = require('pdfkit'); // PDF ke liye add kiya
+const PDFDocument = require('pdfkit');
 require('dotenv').config();
 
 const app = express();
@@ -203,7 +203,6 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
   try {
     const { id } = req.params;
     
-    // Fetch data from database
     const result = await pool.query(`
       SELECT p.*, r.rider_name, r.city 
       FROM payslips p 
@@ -215,113 +214,106 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Payslip nahi mili' });
     }
 
-    const payslip = result.rows[0];
-    const doc = new PDFDocument({ margin: 40 });
+    const p = result.rows[0];
+    const doc = new PDFDocument({ margin: 40, size: 'A4' });
     
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename=Payslip-${payslip.rider_id}-${payslip.month_label}.pdf`);
-    
+    res.setHeader('Content-Disposition', `attachment; filename=Payslip-${p.rider_id}-${p.month_label}.pdf`);
     doc.pipe(res);
 
+    const darkBlue = '#0f172a';
+    const green = '#10b981';
+    const red = '#ef4444';
+
     // --- HEADER ---
-    doc.rect(0, 0, 612, 80).fill('#1f2937'); // Dark Gray background
-    doc.fillColor('#ffffff').fontSize(22).text('COMFORT ZONE DELIVERY', 40, 25, { align: 'center' });
-    doc.fontSize(10).text('Salary Slip - Confidential', { align: 'center' });
+    doc.rect(40, 40, 515, 50).fill(darkBlue);
+    doc.fillColor('white').fontSize(20).font('Helvetica-Bold').text('SALARY SLIP', 40, 55, { align: 'center' });
+    doc.fontSize(10).font('Helvetica').text(`-- ${p.month_label} --`, 40, 100, { align: 'center' });
     
-    doc.fillColor('#000000');
-    doc.moveDown(3);
-
     // --- EMPLOYEE DETAILS ---
-    doc.fontSize(12).font('Helvetica-Bold').text('EMPLOYEE DETAILS');
-    doc.moveTo(40, doc.y + 5).lineTo(572, doc.y + 5).stroke('#cccccc');
-    doc.moveDown(0.5);
-
-    const detailsY = doc.y;
-    doc.font('Helvetica').fontSize(10);
-    doc.text(`Name: ${payslip.rider_name}`, 40, detailsY);
-    doc.text(`Rider ID: ${payslip.rider_id}`, 300, detailsY);
+    doc.fillColor('black').fontSize(10).font('Helvetica-Bold');
+    const detailsY = 130;
     
-    doc.text(`Month: ${payslip.month_label}`, 40, detailsY + 15);
-    doc.text(`City: ${payslip.city || 'Dubai'}`, 300, detailsY + 15);
+    doc.text(`RIDER ID: ${p.rider_id}`, 40, detailsY);
+    doc.text(`RIDER NAME: ${p.rider_name}`, 40, detailsY + 15);
+    doc.text(`DESIGNATION: Bike Rider`, 40, detailsY + 30);
+
+    doc.text(`MONTH/YEAR: ${p.month_label}`, 300, detailsY);
+    doc.text(`PAY PERIOD: (${p.month_label})`, 300, detailsY + 15);
+    doc.text(`WORKING CITY: ${p.city || 'Dubai'}`, 300, detailsY + 30);
+
+    doc.moveTo(40, detailsY + 45).lineTo(555, detailsY + 45).stroke('#e5e7eb');
+
+    // --- TABLE HEADERS ---
+    const tableY = 200;
     
-    doc.moveDown(2);
-
-    // --- EARNINGS & DEDUCTIONS TABLE ---
-    doc.fontSize(12).font('Helvetica-Bold').text('SALARY DETAILS');
-    doc.moveTo(40, doc.y + 5).lineTo(572, doc.y + 5).stroke('#cccccc');
-    doc.moveDown(1);
-
-    const tableTop = doc.y;
-    const itemX = 40;
-    const amountX = 450;
-
-    // Table Headers
-    doc.font('Helvetica-Bold').fontSize(10);
-    doc.text('Description', itemX, tableTop);
-    doc.text('Amount (AED)', amountX, tableTop);
-    doc.moveTo(40, doc.y + 5).lineTo(572, doc.y + 5).stroke('#cccccc');
-    doc.moveDown(0.5);
-
-    // Earnings
-    doc.font('Helvetica');
-    const earnings = [
-      { label: 'Gross Salary', value: payslip.gross_salary },
-      { label: 'Pickups Count', value: payslip.pickups_count },
-      { label: 'Dropoffs Count', value: payslip.dropoffs_count },
-      { label: 'Distance Amount', value: payslip.distance_amount },
-      { label: 'Rider Incentive', value: payslip.rider_incentive },
-      { label: 'Special Projects', value: payslip.special_projects },
-      { label: 'Adjustment Payment', value: payslip.adjustment_payment }
-    ];
-
-    let currentY = doc.y;
-    earnings.forEach(item => {
-      if (item.value && parseFloat(item.value) !== 0) {
-        doc.text(item.label, itemX, currentY);
-        doc.text(item.value.toString(), amountX, currentY);
-        currentY += 15;
-      }
-    });
-
-    doc.moveTo(40, currentY).lineTo(572, currentY).stroke('#cccccc');
-    currentY += 10;
-
-    // Deductions
-    doc.font('Helvetica-Bold').text('Deductions', itemX, currentY);
-    currentY += 15;
-    doc.font('Helvetica');
+    doc.rect(40, tableY, 250, 25).fill(green);
+    doc.fillColor('white').fontSize(10).font('Helvetica-Bold').text('EARNINGS', 40, tableY + 8, { align: 'center', width: 250 });
     
-    const deductions = [
-      { label: 'Total Deductions', value: payslip.total_deductions },
-      { label: 'Salik', value: payslip.salik },
-      { label: 'COD Deficit', value: payslip.cod_deficit },
-      { label: 'Vehicle Salik', value: payslip.vehicle_salik },
-      { label: 'Less Order Penalty', value: payslip.less_order_penalty },
-      { label: 'Late Login Penalty', value: payslip.late_login_penalty },
-      { label: 'Company Loan', value: payslip.company_loan },
-      { label: 'Operating Permits', value: payslip.operating_permits }
-    ];
+    doc.rect(305, tableY, 250, 25).fill(red);
+    doc.text('DEDUCTIONS', 305, tableY + 8, { align: 'center', width: 250 });
 
-    deductions.forEach(item => {
-      if (item.value && parseFloat(item.value) !== 0) {
-        doc.text(item.label, itemX, currentY);
-        doc.text(item.value.toString(), amountX, currentY);
-        currentY += 15;
-      }
-    });
+    // --- TABLE ROWS ---
+    doc.fillColor('black').fontSize(9).font('Helvetica');
+    let y = tableY + 35;
 
-    doc.moveTo(40, currentY).lineTo(572, currentY).stroke('#cccccc');
-    currentY += 15;
+    const drawRow = (leftText, leftValue, rightText, rightValue) => {
+      doc.text(leftText, 40, y);
+      doc.text(leftValue ? leftValue.toString() : '0.00', 230, y, { width: 60, align: 'right' });
+      
+      doc.text(rightText, 305, y);
+      doc.text(rightValue ? rightValue.toString() : '0.00', 495, y, { width: 60, align: 'right' });
+      
+      y += 18;
+    };
 
-    // --- NET SALARY (Highlighted) ---
-    doc.rect(40, currentY, 532, 30).fill('#f0fdf4'); // Light green background
-    doc.fillColor('#166534').font('Helvetica-Bold').fontSize(14);
-    doc.text('NET SALARY PAYABLE', itemX, currentY + 8);
-    doc.text(`AED ${payslip.net_salary_payable}`, amountX, currentY + 8);
+    drawRow('Pickup Counts', p.pickups_count, 'Vehicle Salik', p.vehicle_salik);
+    drawRow('Dropoff Counts', p.dropoffs_count, 'Less Order Penalty', p.less_order_penalty);
+    drawRow('Pickup Payment', p.pickup_cost, 'Late Login Penalty', p.late_login_penalty);
+    drawRow('Dropoff Payment', p.dropoff_cost, 'Company Loan', p.company_loan);
+    drawRow('Distance Amount', p.distance_amount, 'Operating Permits', p.operating_permits);
+    drawRow('Rider Incentive', p.rider_incentive, 'COD Penalty', p.cod_penalty);
+    drawRow('Return Trips', p.return_order, 'Sim Extra Usage', p.sim_extra_usage);
+    drawRow('Special Projects', p.special_projects, 'Negative Salary', p.negative_salary);
+    drawRow('Unpaid Incentive', p.unpaid_incentive, '', '');
+    drawRow('Adjustments', p.adjustment_payment, '', '');
+    drawRow('Salik', p.salik, '', '');
+
+    y += 10;
+
+    // --- TOTALS ---
+    doc.rect(40, y, 250, 25).fill(green);
+    doc.fillColor('white').font('Helvetica-Bold').text('TOTAL EARNINGS', 40, y + 8, { width: 190 });
+    doc.text(`AED ${p.gross_salary || '0.00'}`, 230, y + 8, { width: 60, align: 'right' });
+
+    doc.rect(305, y, 250, 25).fill(red);
+    doc.text('TOTAL DEDUCTIONS', 305, y + 8, { width: 190 });
+    doc.text(`AED ${p.total_deductions || '0.00'}`, 495, y + 8, { width: 60, align: 'right' });
+
+    y += 45;
+
+    // --- NET SALARY ---
+    doc.rect(40, y, 515, 35).fill(green);
+    doc.fillColor('white').fontSize(12).text('NET SALARY PAYABLE', 50, y + 10);
+    doc.text(`AED ${p.net_salary_payable || '0.00'}`, 400, y + 10, { width: 145, align: 'right' });
 
     // --- FOOTER ---
-    doc.fillColor('#000000').font('Helvetica').fontSize(8);
-    doc.text('This is a system-generated document. No signature required.', 40, 750, { align: 'center' });
+    y += 60;
+    doc.fillColor('black').fontSize(8).font('Helvetica-Bold');
+    doc.text('NOTE: If you have any concern related to payslip please contact your city POC.', 40, y);
+    
+    y += 20;
+    doc.text('M D SHAKEEL', 40, y);
+    doc.font('Helvetica').text('DUBAI & SUH', 40, y + 12);
+    
+    doc.font('Helvetica-Bold').text('AUTHORIZED BY_______', 400, y + 12, { width: 155, align: 'right' });
+
+    y += 40;
+    doc.rect(40, y, 200, 20).fill(darkBlue);
+    doc.fillColor('white').font('Helvetica-Bold').text('EMPLOYEE SIGNATURE', 40, y + 6, { align: 'center', width: 200 });
+
+    doc.rect(355, y, 200, 20).fill(darkBlue);
+    doc.text('AUTHORIZED SIGNATURE', 355, y + 6, { align: 'center', width: 200 });
 
     doc.end();
 
