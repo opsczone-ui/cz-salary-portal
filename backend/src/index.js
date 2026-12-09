@@ -4,6 +4,7 @@ const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const xlsx = require('xlsx');
+const PDFDocument = require('pdfkit'); // PDF ke liye add kiya
 require('dotenv').config();
 
 const app = express();
@@ -15,11 +16,11 @@ app.use(cors({
   credentials: true
 }));
 
-// Yeh 2 lines add karein:
 app.use(express.json());
 const upload = multer({ storage: multer.memoryStorage() });
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
 // 1. Admin Login
 app.post('/api/admin/login', async (req, res) => {
   try {
@@ -83,7 +84,6 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       payslipsData.push([riderId, monthLabel, grossSalary, totalDeductions, netSalary]);
     }
 
-    // Bulk Insert Riders
     if (ridersData.length > 0) {
       for (let i = 0; i < ridersData.length; i += 1000) {
         const chunk = ridersData.slice(i, i + 1000);
@@ -96,7 +96,6 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       }
     }
 
-    // Bulk Insert Payslips
     if (payslipsData.length > 0) {
       for (let i = 0; i < payslipsData.length; i += 1000) {
         const chunk = payslipsData.slice(i, i + 1000);
@@ -146,7 +145,7 @@ app.post('/api/admin/add-user', async (req, res) => {
   }
 });
 
-// 5. Create First Admin (Testing ke liye)
+// 5. Create First Admin
 app.get('/create-first-admin', async (req, res) => {
   try {
     const email = 'mdscomfortzone@gmail.com';
@@ -198,4 +197,138 @@ app.get('/api/rider/payslips/:riderId', async (req, res) => {
     res.status(500).json({ success: false, message: 'Server error' }); 
   }
 });
+
+// 8. Rider Payslip PDF Download (Professional Design)
+app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    // Fetch data from database
+    const result = await pool.query(`
+      SELECT p.*, r.rider_name, r.city 
+      FROM payslips p 
+      JOIN riders r ON p.rider_id = r.rider_id 
+      WHERE p.id = $1
+    `, [id]);
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Payslip nahi mili' });
+    }
+
+    const payslip = result.rows[0];
+    const doc = new PDFDocument({ margin: 40 });
+    
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename=Payslip-${payslip.rider_id}-${payslip.month_label}.pdf`);
+    
+    doc.pipe(res);
+
+    // --- HEADER ---
+    doc.rect(0, 0, 612, 80).fill('#1f2937'); // Dark Gray background
+    doc.fillColor('#ffffff').fontSize(22).text('COMFORT ZONE DELIVERY', 40, 25, { align: 'center' });
+    doc.fontSize(10).text('Salary Slip - Confidential', { align: 'center' });
+    
+    doc.fillColor('#000000');
+    doc.moveDown(3);
+
+    // --- EMPLOYEE DETAILS ---
+    doc.fontSize(12).font('Helvetica-Bold').text('EMPLOYEE DETAILS');
+    doc.moveTo(40, doc.y + 5).lineTo(572, doc.y + 5).stroke('#cccccc');
+    doc.moveDown(0.5);
+
+    const detailsY = doc.y;
+    doc.font('Helvetica').fontSize(10);
+    doc.text(`Name: ${payslip.rider_name}`, 40, detailsY);
+    doc.text(`Rider ID: ${payslip.rider_id}`, 300, detailsY);
+    
+    doc.text(`Month: ${payslip.month_label}`, 40, detailsY + 15);
+    doc.text(`City: ${payslip.city || 'Dubai'}`, 300, detailsY + 15);
+    
+    doc.moveDown(2);
+
+    // --- EARNINGS & DEDUCTIONS TABLE ---
+    doc.fontSize(12).font('Helvetica-Bold').text('SALARY DETAILS');
+    doc.moveTo(40, doc.y + 5).lineTo(572, doc.y + 5).stroke('#cccccc');
+    doc.moveDown(1);
+
+    const tableTop = doc.y;
+    const itemX = 40;
+    const amountX = 450;
+
+    // Table Headers
+    doc.font('Helvetica-Bold').fontSize(10);
+    doc.text('Description', itemX, tableTop);
+    doc.text('Amount (AED)', amountX, tableTop);
+    doc.moveTo(40, doc.y + 5).lineTo(572, doc.y + 5).stroke('#cccccc');
+    doc.moveDown(0.5);
+
+    // Earnings
+    doc.font('Helvetica');
+    const earnings = [
+      { label: 'Gross Salary', value: payslip.gross_salary },
+      { label: 'Pickups Count', value: payslip.pickups_count },
+      { label: 'Dropoffs Count', value: payslip.dropoffs_count },
+      { label: 'Distance Amount', value: payslip.distance_amount },
+      { label: 'Rider Incentive', value: payslip.rider_incentive },
+      { label: 'Special Projects', value: payslip.special_projects },
+      { label: 'Adjustment Payment', value: payslip.adjustment_payment }
+    ];
+
+    let currentY = doc.y;
+    earnings.forEach(item => {
+      if (item.value && parseFloat(item.value) !== 0) {
+        doc.text(item.label, itemX, currentY);
+        doc.text(item.value.toString(), amountX, currentY);
+        currentY += 15;
+      }
+    });
+
+    doc.moveTo(40, currentY).lineTo(572, currentY).stroke('#cccccc');
+    currentY += 10;
+
+    // Deductions
+    doc.font('Helvetica-Bold').text('Deductions', itemX, currentY);
+    currentY += 15;
+    doc.font('Helvetica');
+    
+    const deductions = [
+      { label: 'Total Deductions', value: payslip.total_deductions },
+      { label: 'Salik', value: payslip.salik },
+      { label: 'COD Deficit', value: payslip.cod_deficit },
+      { label: 'Vehicle Salik', value: payslip.vehicle_salik },
+      { label: 'Less Order Penalty', value: payslip.less_order_penalty },
+      { label: 'Late Login Penalty', value: payslip.late_login_penalty },
+      { label: 'Company Loan', value: payslip.company_loan },
+      { label: 'Operating Permits', value: payslip.operating_permits }
+    ];
+
+    deductions.forEach(item => {
+      if (item.value && parseFloat(item.value) !== 0) {
+        doc.text(item.label, itemX, currentY);
+        doc.text(item.value.toString(), amountX, currentY);
+        currentY += 15;
+      }
+    });
+
+    doc.moveTo(40, currentY).lineTo(572, currentY).stroke('#cccccc');
+    currentY += 15;
+
+    // --- NET SALARY (Highlighted) ---
+    doc.rect(40, currentY, 532, 30).fill('#f0fdf4'); // Light green background
+    doc.fillColor('#166534').font('Helvetica-Bold').fontSize(14);
+    doc.text('NET SALARY PAYABLE', itemX, currentY + 8);
+    doc.text(`AED ${payslip.net_salary_payable}`, amountX, currentY + 8);
+
+    // --- FOOTER ---
+    doc.fillColor('#000000').font('Helvetica').fontSize(8);
+    doc.text('This is a system-generated document. No signature required.', 40, 750, { align: 'center' });
+
+    doc.end();
+
+  } catch (err) {
+    console.error("PDF ERROR:", err);
+    res.status(500).json({ success: false, message: 'PDF generate nahi ho payi' });
+  }
+});
+
 app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
