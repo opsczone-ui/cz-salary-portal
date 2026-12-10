@@ -41,32 +41,42 @@ export default function RiderDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <nav className="bg-green-600 text-white p-4 shadow-lg">
-        <div className="flex justify-between items-center w-full relative">
+            <nav className="bg-green-700 text-white p-4 shadow-lg">
+        <div className="flex justify-between items-center w-full relative max-w-6xl mx-auto">
           
-          {/* Left Side: Rider Info */}
-          <div>
-            <h1 className="font-bold text-lg">Welcome, {rider.name}</h1>
-            <p className="text-xs text-green-200">Rider ID: {rider.rider_id}</p>
+          {/* Left Side: Rider Photo & Info */}
+          <div className="flex items-center space-x-3">
+            {/* Yahan Rider ki Photo aayegi (Agar nahi hai toh default icon) */}
+            <div className="w-12 h-12 rounded-full bg-green-500 border-2 border-white flex items-center justify-center overflow-hidden shadow-md">
+              {rider.photo ? (
+                <img src={rider.photo} alt="Rider" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-xl font-bold">{rider.name ? rider.name.charAt(0) : 'R'}</span>
+              )}
+            </div>
+            <div>
+              <h1 className="font-bold text-lg leading-tight">{rider.name}</h1>
+              <p className="text-xs text-green-200">Rider ID: {rider.rider_id}</p>
+            </div>
           </div>
 
-          {/* Center: Owner Name */}
-          <div className="absolute left-1/2 transform -translate-x-1/2">
-            <span className="text-lg font-bold text-white tracking-wide">
-              OWNER: M D SHAKEEL
+          {/* Center: Owner Name (Premium Look) */}
+          <div className="absolute left-1/2 transform -translate-x-1/2 text-center hidden md:block">
+            <p className="text-xs text-yellow-300 font-semibold uppercase tracking-widest">System Owner</p>
+            <span className="text-lg font-extrabold text-white tracking-wide">
+              M D SHAKEEL
             </span>
           </div>
 
           {/* Right Side: Logout Button */}
           <div>
-            <button onClick={handleLogout} className="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg text-sm font-bold shadow-md">
+            <button onClick={handleLogout} className="bg-red-500 hover:bg-red-600 px-5 py-2 rounded-lg text-sm font-bold shadow-md transition duration-200">
               Logout
             </button>
           </div>
 
         </div>
       </nav>
-
       <div className="p-6 max-w-4xl mx-auto">
         <h2 className="text-xl font-bold text-gray-900 mb-4">Your Payslips</h2>
         

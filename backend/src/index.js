@@ -227,7 +227,7 @@ app.get('/api/rider/payslips/:riderId', async (req, res) => {
   }
 });
 
-// 8. Rider Payslip PDF Download (Perfect Design)
+// 8. Rider Payslip PDF Download (Professional Format)
 app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
   try {
     const { id } = req.params;
@@ -244,7 +244,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     }
 
     const p = result.rows[0];
-    const doc = new PDFDocument({ margin: 40, size: 'A4' });
+    const doc = new PDFDocument({ margin: 30, size: 'A4' });
     
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename=Payslip-${p.rider_id}-${p.month_label}.pdf`);
@@ -254,105 +254,103 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     const green = '#10b981';
     const red = '#ef4444';
 
-    // Helper Function for Numbers
     const formatAmt = (val) => {
       if (val === null || val === undefined || val === '') return '0.00';
       return Number(val).toFixed(2);
     };
 
     // --- HEADER ---
-    doc.rect(40, 40, 515, 50).fill(darkBlue);
-    doc.fillColor('white').fontSize(20).font('Helvetica-Bold').text('SALARY SLIP', 40, 55, { align: 'center' });
-    doc.fontSize(10).font('Helvetica').text(`-- ${p.month_label} --`, 40, 100, { align: 'center' });
+    doc.rect(30, 30, 535, 50).fill(darkBlue);
+    doc.fillColor('white').fontSize(20).font('Helvetica-Bold').text('SALARY SLIP', 30, 45, { align: 'center' });
+    doc.fontSize(10).font('Helvetica').text(`-- ${p.month_label} --`, 30, 90, { align: 'center' });
     
     // --- EMPLOYEE DETAILS ---
-    doc.fillColor('black').fontSize(10).font('Helvetica-Bold');
-    const detailsY = 130;
+    doc.fillColor('black').fontSize(9).font('Helvetica-Bold');
+    const detailsY = 120;
     
-    doc.text(`RIDER ID: ${p.rider_id}`, 40, detailsY);
-    doc.text(`RIDER NAME: ${p.rider_name}`, 40, detailsY + 15);
-    doc.text(`DESIGNATION: Bike Rider`, 40, detailsY + 30);
+    doc.text(`RIDER ID: ${p.rider_id}`, 30, detailsY);
+    doc.text(`RIDER NAME: ${p.rider_name}`, 30, detailsY + 15);
+    doc.text(`DESIGNATION: Bike Rider`, 30, detailsY + 30);
 
     doc.text(`MONTH/YEAR: ${p.month_label}`, 300, detailsY);
-    doc.text(`PAY PERIOD: (${p.month_label})`, 300, detailsY + 15);
-    doc.text(`WORKING CITY: ${p.city || 'Dubai'}`, 300, detailsY + 30);
+    doc.text(`WORKING CITY: ${p.city || 'Dubai'}`, 300, detailsY + 15);
+    doc.text(`COMPLETED DELIVERIES: ${p.completed_deliveries || '0'}`, 300, detailsY + 30);
 
-    doc.moveTo(40, detailsY + 45).lineTo(555, detailsY + 45).stroke('#e5e7eb');
+    doc.moveTo(30, detailsY + 45).lineTo(565, detailsY + 45).stroke('#e5e7eb');
 
     // --- TABLE HEADERS ---
-    const tableY = 200;
+    const tableY = 180;
     
-    doc.rect(40, tableY, 250, 25).fill(green);
-    doc.fillColor('white').fontSize(10).font('Helvetica-Bold').text('EARNINGS', 40, tableY + 8, { align: 'center', width: 250 });
+    doc.rect(30, tableY, 260, 25).fill(green);
+    doc.fillColor('white').fontSize(9).font('Helvetica-Bold').text('INCOME', 30, tableY + 8, { align: 'center', width: 260 });
     
-    doc.rect(305, tableY, 250, 25).fill(red);
-    doc.text('DEDUCTIONS', 305, tableY + 8, { align: 'center', width: 250 });
-doc.fillColor('white').fontSize(10).font('Helvetica-Bold').text('DEDUCTIONS', 305, tableY + 8, { align: 'center', width: 250 });
+    doc.rect(300, tableY, 265, 25).fill(red);
+    doc.text('DEDUCTIONS & EXTRAS', 300, tableY + 8, { align: 'center', width: 265 });
+
     // --- TABLE ROWS ---
-    doc.fillColor('black').fontSize(9).font('Helvetica');
+    doc.fillColor('black').fontSize(8).font('Helvetica');
     let y = tableY + 35;
 
     const drawRow = (leftText, leftValue, rightText, rightValue) => {
-      doc.text(leftText, 40, y);
+      if (y > 720) { 
+        doc.addPage();
+        y = 50;
+      }
+      doc.text(leftText, 30, y);
       doc.text(formatAmt(leftValue), 230, y, { width: 60, align: 'right' });
       
-      doc.text(rightText, 305, y);
-      doc.text(formatAmt(rightValue), 495, y, { width: 60, align: 'right' });
+      doc.text(rightText, 300, y);
+      doc.text(formatAmt(rightValue), 505, y, { width: 60, align: 'right' });
       
-      y += 18;
+      y += 16; 
     };
 
-    drawRow('Pickup Counts', p.pickups_count, 'Vehicle Salik', p.vehicle_salik);
-    drawRow('Dropoff Counts', p.dropoffs_count, 'Less Order Penalty', p.less_order_penalty);
-    drawRow('Pickup Payment', p.pickup_cost || p.pickuppayment, 'Late Login Penalty', p.late_login_penalty);
-drawRow('Dropoff Payment', p.dropoff_cost || p.dropoffpayment, 'Company Loan', p.company_loan);
-drawRow('Distance Amount', p.distance_amount || p.distanceamount, 'Operating Permits', p.operating_permits);
-    drawRow('Rider Incentive', p.rider_incentive, 'COD Penalty', p.cod_penalty);
-    drawRow('Return Trips', p.return_order, 'Sim Extra Usage', p.sim_extra_usage);
-    drawRow('Special Projects', p.special_projects, 'Negative Salary', p.negative_salary);
-    drawRow('Unpaid Incentive', p.unpaid_incentive, '', '');
-    drawRow('Adjustments', p.adjustment_payment, '', '');
-    drawRow('Salik', p.salik, '', '');
+    drawRow('Pick Up Counts', p.pickups_count, 'Last Month Negative Salary', p.previous_month_negative_salary);
+    drawRow('Drop Off Counts', p.dropoffs_count, 'Vehicle Fine', p.vehicle_fine);
+    drawRow('Pick Up Cost', p.pickup_cost, 'Vehicle Salik', p.vehicle_salik);
+    drawRow('Drop Off Cost', p.dropoff_cost, 'Vehicle Maintenance', p.vehicle_maintenance);
+    drawRow('Return Order', p.return_order, 'Previous Month Fine', p.previous_month_fine);
+    drawRow('Distance Amount', p.distance_amount, 'Company Loan', p.company_loan);
+    drawRow('Rider Incentive', p.rider_incentive, 'Operating Permits', p.operating_permits);
+    drawRow('Unpaid Incentive', p.unpaid_incentive, 'Advances', p.advances);
+    drawRow('Special Projects', p.special_projects, 'COD Penalty', p.cod_penalty);
+    drawRow('Adjustment Payment', p.adjustment_payment, 'Less Order Penalty', p.less_order_penalty);
+    drawRow('Salik', p.salik, 'Performance Penalty', p.performance_penalty);
+    drawRow('Inventory Deduction', p.inventory_deduction, 'Medical Insurance', p.medical_insurance);
+    drawRow('Inventory Claim Return', p.inventory_claim_return, 'Sim Extra Usage', p.sim_extra_usage);
+    drawRow('COD Deficit', p.cod_deficit, 'Workman Comp Insurance', p.workman_comp_insurance);
+    drawRow('Wallet Paid', p.wallet_paid_distance, 'Comfort Zone Rewards', p.comfort_zone_rewards);
+    drawRow('Clawback Deduction', p.clawback_deduction, 'Paid By (Cash/C3)', p.paid_by);
+    drawRow('Hold Salary', p.hold_salary, 'Net Salary Payable', p.net_salary_payable);
 
     y += 10;
 
-        // --- TOTALS (Neeche wale boxes) ---
-    doc.rect(40, y, 250, 25).fill(green);
-    doc.fillColor('white').font('Helvetica-Bold').text('TOTAL EARNINGS', 40, y + 8, { width: 190 });
+    // --- TOTALS ---
+    doc.rect(30, y, 260, 25).fill(green);
+    doc.fillColor('white').font('Helvetica-Bold').fontSize(9).text('GROSS SALARY', 30, y + 8, { width: 200 });
     doc.text(`AED ${formatAmt(p.gross_salary)}`, 230, y + 8, { width: 60, align: 'right' });
 
-    // Red box (Total Deductions)
-    doc.rect(305, y, 250, 25).fill(red);
-    doc.fillColor('white').font('Helvetica-Bold').text('TOTAL DEDUCTIONS', 305, y + 8, { width: 190 });
-    
-    // Yahan hum check kar rahe hain ke amount hai ya nahi
-    const finalDeductions = p.total_deductions || (p.gross_salary && p.net_salary_payable ? (parseFloat(p.gross_salary) - parseFloat(p.net_salary_payable)).toFixed(2) : '0.00');
-    doc.text(`AED ${formatAmt(finalDeductions)}`, 495, y + 8, { width: 60, align: 'right' });
+    doc.rect(300, y, 265, 25).fill(darkBlue);
+    doc.text('NET SALARY PAYABLE', 300, y + 8, { width: 200 });
+    doc.text(`AED ${formatAmt(p.net_salary_payable)}`, 505, y + 8, { width: 60, align: 'right' });
 
-    y += 45;
-
-    // --- NET SALARY ---
-    doc.rect(40, y, 515, 35).fill(green);
-    doc.fillColor('white').fontSize(12).text('NET SALARY PAYABLE', 50, y + 10);
-    doc.text(`AED ${formatAmt(p.net_salary_payable)}`, 400, y + 10, { width: 145, align: 'right' });
-
-    // --- FOOTER ---
-    y += 60;
-    doc.fillColor('black').fontSize(8).font('Helvetica-Bold');
-    doc.text('NOTE: If you have any concern related to payslip please contact your city POC.', 40, y);
+    // --- FOOTER (Aapka Naam Professional Tarike Se) ---
+    y += 50;
+    doc.fillColor('black').fontSize(8).font('Helvetica');
+    doc.text('NOTE: If you have any concern related to payslip please contact your city POC.', 30, y);
     
     y += 20;
-    doc.text('M D SHAKEEL', 40, y);
-    doc.font('Helvetica').text('DUBAI & SUH', 40, y + 12);
+    doc.fontSize(10).font('Helvetica-Bold').text('M D SHAKEEL', 30, y);
+    doc.fontSize(8).font('Helvetica').text('OWNER - DUBAI & SUH', 30, y + 12);
     
     doc.font('Helvetica-Bold').text('AUTHORIZED BY_______', 400, y + 12, { width: 155, align: 'right' });
 
     y += 40;
-    doc.rect(40, y, 200, 20).fill(darkBlue);
-    doc.fillColor('white').font('Helvetica-Bold').text('EMPLOYEE SIGNATURE', 40, y + 6, { align: 'center', width: 200 });
+    doc.rect(30, y, 200, 20).fill(darkBlue);
+    doc.fillColor('white').font('Helvetica-Bold').text('EMPLOYEE SIGNATURE', 30, y + 6, { align: 'center', width: 200 });
 
-    doc.rect(355, y, 200, 20).fill(darkBlue);
-    doc.text('AUTHORIZED SIGNATURE', 355, y + 6, { align: 'center', width: 200 });
+    doc.rect(365, y, 200, 20).fill(darkBlue);
+    doc.text('AUTHORIZED SIGNATURE', 365, y + 6, { align: 'center', width: 200 });
 
     doc.end();
 
@@ -361,4 +359,3 @@ drawRow('Distance Amount', p.distance_amount || p.distanceamount, 'Operating Per
     res.status(500).json({ success: false, message: 'PDF generate nahi ho payi' });
   }
 });
-app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
