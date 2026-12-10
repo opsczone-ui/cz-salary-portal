@@ -68,35 +68,33 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       if (cleanRow['month'] && cleanRow['year']) {
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         monthLabel = `${months[Number(cleanRow['month']) - 1]}-${String(cleanRow['year']).slice(-2)}`;
+      } else if (cleanRow['monthyear']) {
+        monthLabel = cleanRow['monthyear']; 
       }
 
       const parseAmt = (val) => {
-        if (!val) return 0;
+        if (val === undefined || val === null || val === '') return 0;
         if (typeof val === 'number') return val;
         const str = String(val).replace(/,/g, '').trim();
-        return str.includes('#VALUE') || str === '' ? 0 : parseFloat(str) || 0;
+        return str.includes('#VALUE') || isNaN(parseFloat(str)) ? 0 : parseFloat(str);
       };
-
-      const netSalary = parseAmt(cleanRow['netsalarypayable'] || cleanRow['finalriderpayout']);
-      const grossSalary = parseAmt(cleanRow['grosssalary'] || cleanRow['netriderpayment']);
-      const totalDeductions = parseAmt(cleanRow['totaldeductions']) || (grossSalary > netSalary ? grossSalary - netSalary : 0);
 
       ridersData.push([riderId, riderName, 'Bike Rider', city]);
       
-      // Excel columns ke hisaab se sahi mapping (37 columns)
+      // Excel columns se Database columns mein exact mapping
       payslipsData.push([
         riderId, 
         monthLabel, 
-        grossSalary, 
-        totalDeductions, 
-        netSalary,
+        parseAmt(cleanRow['grosssalary']),       
+        parseAmt(cleanRow['totaldeductions']),
+        parseAmt(cleanRow['netsalarypayable']),  
         parseAmt(cleanRow['completeddeliveries'] || cleanRow['completed_deliveries'] || cleanRow['totalcompleteddeliveries']),
         
-        // Earnings / Income
+        // Earnings
         parseAmt(cleanRow['pickupcounts'] || cleanRow['pickupcount']),
-        parseAmt(cleanRow['dropoffscount'] || cleanRow['dropoffcount']),
-        parseAmt(cleanRow['pickupcost'] || cleanRow['pickuppayment']),
-        parseAmt(cleanRow['dropoffcost'] || cleanRow['dropoffpayment']),
+        parseAmt(cleanRow['dropoffcounts'] || cleanRow['dropoffcount']),
+        parseAmt(cleanRow['pickupcost']),
+        parseAmt(cleanRow['dropoffcost']),
         parseAmt(cleanRow['returnorder']),
         parseAmt(cleanRow['distanceamount']),
         parseAmt(cleanRow['riderincentive']),
@@ -104,10 +102,10 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         parseAmt(cleanRow['specialprojects'] || cleanRow['specialprojectspayment']),
         parseAmt(cleanRow['adjustmentpayment']),
         parseAmt(cleanRow['salik']),
+        parseAmt(cleanRow['coddeficit']),
+        parseAmt(cleanRow['walletpaiddistance']),
         parseAmt(cleanRow['inventorydeduction']),
         parseAmt(cleanRow['inventoryclaimreturn']),
-        parseAmt(cleanRow['coddeficit']),
-        parseAmt(cleanRow['walletpaiddistance'] || cleanRow['walletpaid']),
         parseAmt(cleanRow['clawbackdeduction']),
         parseAmt(cleanRow['holdsalary']),
         
@@ -116,7 +114,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         parseAmt(cleanRow['vehiclefine']),
         parseAmt(cleanRow['vehiclesalik']),
         parseAmt(cleanRow['vehiclemaintenance']),
-        parseAmt(cleanRow['previousmonthfine'] || cleanRow['previousmonthfinesalikmain']),
+        parseAmt(cleanRow['previousmonthfinesalikmain'] || cleanRow['previousmonthfine']),
         parseAmt(cleanRow['companyloan']),
         parseAmt(cleanRow['operatingpermits']),
         parseAmt(cleanRow['advances']),
@@ -127,11 +125,12 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         parseAmt(cleanRow['simextrausage']),
         parseAmt(cleanRow['workmancompinsurance']),
         parseAmt(cleanRow['comfortzonerewards']),
-        String(cleanRow['paidby'] || 'Cash')
+        String(cleanRow['paidbycashc'] || cleanRow['paidby'] || 'Cash'),
+        city // working_city
       ]);
     }
 
-    // Bulk Insert Riders
+    // Insert Riders
     if (ridersData.length > 0) {
       for (let i = 0; i < ridersData.length; i += 1000) {
         const chunk = ridersData.slice(i, i + 1000);
@@ -144,7 +143,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       }
     }
 
-    // Bulk Insert Payslips (Fixed columns)
+    // Insert Payslips
     if (payslipsData.length > 0) {
       for (let i = 0; i < payslipsData.length; i += 1000) {
         const chunk = payslipsData.slice(i, i + 1000);
@@ -153,16 +152,14 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
             rider_id, month_label, gross_salary, total_deductions, net_salary_payable, completed_deliveries,
             pickups_count, dropoffs_count, pickup_cost, dropoff_cost, return_order, distance_amount, 
             rider_incentive, unpaid_incentive, special_projects, adjustment_payment, salik,
-            inventory_deduction, inventory_claim_return, cod_deficit, wallet_paid_distance, 
-            clawback_deduction, hold_salary,
-            last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, 
-            previous_month_fine, company_loan, operating_permits, advances, cod_penalty, 
-            less_order_penalty, performance_penalty, medical_insurance, sim_extra_usage, 
-            workman_comp_insurance, comfort_zone_rewards, paid_by
+            cod_deficit, wallet_paid_distance, inventory_deduction, inventory_claim_return, clawback_deduction, hold_salary,
+            last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
+            company_loan, operating_permits, advances, cod_penalty, less_order_penalty, performance_penalty, 
+            medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards, paid_by, working_city
           ) 
           VALUES ${chunk.map((_, j) => {
-            const offset = j * 39; // 39 columns hain is list mein
-            return `(${Array.from({length: 39}, (_, i) => `$${offset + i + 1}`).join(',')})`;
+            const offset = j * 40; // Total 40 columns
+            return `(${Array.from({length: 40}, (_, i) => `$${offset + i + 1}`).join(',')})`;
           }).join(',')}
           ON CONFLICT DO NOTHING
         `;
@@ -259,7 +256,7 @@ app.get('/api/rider/payslips/:riderId', async (req, res) => {
     res.status(500).json({ success: false, message: 'Server error' }); 
   }
 });
-// 8. Rider Payslip PDF Download (Perfect Design & All Columns)
+// 8. Rider Payslip PDF Download (Final Professional Design)
 app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
   try {
     const { id } = req.params;
@@ -313,11 +310,9 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     // --- TABLE HEADERS ---
     const tableY = 180;
     
-    // Income Header (Green)
     doc.rect(30, tableY, 260, 25).fill(green);
     doc.fillColor('white').fontSize(10).font('Helvetica-Bold').text('INCOME', 30, tableY + 8, { align: 'center', width: 260 });
     
-    // Deductions Header (Red)
     doc.rect(300, tableY, 265, 25).fill(red);
     doc.text('DEDUCTIONS', 300, tableY + 8, { align: 'center', width: 265 });
 
@@ -326,20 +321,17 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     let y = tableY + 35;
 
     const drawRow = (leftText, leftValue, rightText, rightValue) => {
-      // Left Side
       doc.text(leftText, 30, y);
       doc.text(formatAmt(leftValue), 230, y, { width: 60, align: 'right' });
       
-      // Right Side (Only if right text exists)
       if (rightText) {
         doc.text(rightText, 300, y);
         doc.text(formatAmt(rightValue), 505, y, { width: 60, align: 'right' });
       }
-      
       y += 16; 
     };
 
-    // Left Column (Income) & Right Column (Deductions)
+    // Rows Data
     drawRow('Pick Up Counts', p.pickups_count, 'Last Month Negative Salary', p.last_month_negative_salary);
     drawRow('Drop Off Counts', p.dropoffs_count, 'Vehicle Fine', p.vehicle_fine);
     drawRow('Pick Up Cost', p.pickup_cost, 'Vehicle Salik', p.vehicle_salik);
@@ -355,25 +347,23 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     drawRow('Inventory Claim Return', p.inventory_claim_return, 'Sim Extra Usage', p.sim_extra_usage);
     drawRow('COD Deficit', p.cod_deficit, 'Workman Comp Insurance', p.workman_comp_insurance);
     drawRow('Wallet Paid', p.wallet_paid_distance, 'Comfort Zone Rewards', p.comfort_zone_rewards);
-    drawRow('Clawback Deduction', p.clawback_deduction, 'Paid By (Cash/C3)', p.paid_by);
+    drawRow('Clawback Deduction', p.clawback_deduction, 'Paid By', p.paid_by);
     drawRow('Hold Salary', p.hold_salary, '', '');
 
     y += 10;
 
     // --- TOTALS ---
-    // Gross Salary (Green Box)
     doc.rect(30, y, 260, 25).fill(green);
     doc.fillColor('white').font('Helvetica-Bold').fontSize(9).text('GROSS SALARY', 30, y + 8, { width: 200 });
     doc.text(`AED ${formatAmt(p.gross_salary)}`, 230, y + 8, { width: 60, align: 'right' });
 
-    // Total Deductions (Red Box)
     doc.rect(300, y, 265, 25).fill(red);
     doc.text('TOTAL DEDUCTIONS', 300, y + 8, { width: 200 });
     doc.text(`AED ${formatAmt(p.total_deductions)}`, 505, y + 8, { width: 60, align: 'right' });
 
     y += 45;
 
-    // --- NET SALARY (Highlighted) ---
+    // --- NET SALARY ---
     doc.rect(30, y, 535, 35).fill(green);
     doc.fillColor('white').fontSize(12).text('NET SALARY PAYABLE', 40, y + 10);
     doc.text(`AED ${formatAmt(p.net_salary_payable)}`, 400, y + 10, { width: 155, align: 'right' });
@@ -402,8 +392,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     console.error("PDF ERROR:", err);
     res.status(500).json({ success: false, message: 'PDF generate nahi ho payi' });
   }
-});
-// 9. Rider Profile Photo Upload (YEH NAYA CODE HAI)
+});// 9. Rider Profile Photo Upload (YEH NAYA CODE HAI)
 app.post('/api/rider/upload-photo', upload.single('photo'), async (req, res) => {
   try {
     const { rider_id } = req.body;
