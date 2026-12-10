@@ -59,7 +59,7 @@ export default function Dashboard() {
 </h1>
 <p className="text-blue-100">Manage your salary portal here.</p>        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
             <div className="text-4xl mb-4">📊</div>
             <h3 className="text-lg font-bold text-gray-800 mb-2">Excel Upload</h3>
@@ -74,14 +74,26 @@ export default function Dashboard() {
             <a href="/dashboard/payslips" className="inline-block bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-700">View History</a>
           </div>
 
+                    {/* Card 3: Add Admin/HR (Purana Card) */}
           <div className="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
             <div className="text-4xl mb-4">👥</div>
             <h3 className="text-lg font-bold text-gray-800 mb-2">Add Admin/HR</h3>
             <p className="text-sm text-gray-500 mb-4">Naye users add karein.</p>
             <a href="/dashboard/add-user" className="inline-block bg-orange-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-600">Add User</a>
           </div>
-        </div>
-      </div>
+
+          {/* Card 4: Approve Photos (NAYA CARD) */}
+          <div className="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+            <div className="text-4xl mb-4">📸</div>
+            <h3 className="text-lg font-bold text-gray-800 mb-2">Approve Photos</h3>
+            <p className="text-sm text-gray-500 mb-4">Rider photos verify karein.</p>
+            <a href="/dashboard/approve-photos" className="inline-block bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700">
+              View Photos
+            </a>
+          </div>
+
+        </div> {/* Grid ends here */}
+      </div> {/* Main Container ends here */}
 
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">

@@ -386,4 +386,25 @@ app.post('/api/rider/upload-photo', upload.single('photo'), async (req, res) => 
   }
 });
 
+// 10. Admin: Get All Rider Photos (Pending & Approved)
+app.get('/api/admin/all-photos', async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT rider_id, rider_name, photo, is_approved FROM riders WHERE photo IS NOT NULL ORDER BY is_approved ASC`
+    );
+    res.json({ success: true, riders: result.rows });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+// 11. Admin: Approve Photo
+app.post('/api/admin/approve-photo', async (req, res) => {
+  try {
+    const { rider_id } = req.body;
+    await pool.query(`UPDATE riders SET is_approved = true WHERE rider_id = $1`, [rider_id]);
+    res.json({ success: true, message: 'Photo approved!' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
 app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
