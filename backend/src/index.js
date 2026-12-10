@@ -352,10 +352,38 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     doc.rect(365, y, 200, 20).fill(darkBlue);
     doc.text('AUTHORIZED SIGNATURE', 365, y + 6, { align: 'center', width: 200 });
 
-    doc.end();
+        doc.end();
 
   } catch (err) {
     console.error("PDF ERROR:", err);
     res.status(500).json({ success: false, message: 'PDF generate nahi ho payi' });
   }
 });
+
+// 9. Rider Profile Photo Upload (YEH NAYA CODE HAI)
+app.post('/api/rider/upload-photo', upload.single('photo'), async (req, res) => {
+  try {
+    const { rider_id } = req.body;
+    
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'Photo nahi mili' });
+    }
+
+    // Image ko Base64 mein convert kar rahe hain taaki Render par delete na ho
+    const base64Image = req.file.buffer.toString('base64');
+    const imageUrl = `data:${req.file.mimetype};base64,${base64Image}`;
+
+    // Database mein photo save karein
+    await pool.query(
+      `UPDATE riders SET photo = $1 WHERE rider_id = $2`,
+      [imageUrl, rider_id]
+    );
+
+    res.json({ success: true, message: 'Photo successfully upload ho gayi!', photo: imageUrl });
+  } catch (err) {
+    console.error("PHOTO UPLOAD ERROR:", err);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
