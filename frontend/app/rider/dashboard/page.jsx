@@ -15,7 +15,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     }
 
     const p = result.rows[0];
-    const doc = new PDFDocument({ margin: 40, size: 'A4' });
+    
     
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename=Payslip-${p.rider_id}-${p.month_label}.pdf`);
