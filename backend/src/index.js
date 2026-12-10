@@ -259,7 +259,7 @@ app.get('/api/rider/payslips/:riderId', async (req, res) => {
     res.status(500).json({ success: false, message: 'Server error' }); 
   }
 });
-// 8. Rider Payslip PDF Download (Professional Format)
+// 8. Rider Payslip PDF Download (Perfect Design & All Columns)
 app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
   try {
     const { id } = req.params;
@@ -287,7 +287,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     const red = '#ef4444';
 
     const formatAmt = (val) => {
-      if (val === null || val === undefined || val === '') return '0.00';
+      if (val === null || val === undefined || val === '' || isNaN(val)) return '0.00';
       return Number(val).toFixed(2);
     };
 
@@ -313,31 +313,34 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     // --- TABLE HEADERS ---
     const tableY = 180;
     
+    // Income Header (Green)
     doc.rect(30, tableY, 260, 25).fill(green);
-    doc.fillColor('white').fontSize(9).font('Helvetica-Bold').text('INCOME', 30, tableY + 8, { align: 'center', width: 260 });
+    doc.fillColor('white').fontSize(10).font('Helvetica-Bold').text('INCOME', 30, tableY + 8, { align: 'center', width: 260 });
     
+    // Deductions Header (Red)
     doc.rect(300, tableY, 265, 25).fill(red);
-    doc.text('DEDUCTIONS & EXTRAS', 300, tableY + 8, { align: 'center', width: 265 });
+    doc.text('DEDUCTIONS', 300, tableY + 8, { align: 'center', width: 265 });
 
     // --- TABLE ROWS ---
     doc.fillColor('black').fontSize(8).font('Helvetica');
     let y = tableY + 35;
 
     const drawRow = (leftText, leftValue, rightText, rightValue) => {
-      if (y > 720) { 
-        doc.addPage();
-        y = 50;
-      }
+      // Left Side
       doc.text(leftText, 30, y);
       doc.text(formatAmt(leftValue), 230, y, { width: 60, align: 'right' });
       
-      doc.text(rightText, 300, y);
-      doc.text(formatAmt(rightValue), 505, y, { width: 60, align: 'right' });
+      // Right Side (Only if right text exists)
+      if (rightText) {
+        doc.text(rightText, 300, y);
+        doc.text(formatAmt(rightValue), 505, y, { width: 60, align: 'right' });
+      }
       
       y += 16; 
     };
 
-    drawRow('Pick Up Counts', p.pickups_count, 'Last Month Negative Salary', p.previous_month_negative_salary);
+    // Left Column (Income) & Right Column (Deductions)
+    drawRow('Pick Up Counts', p.pickups_count, 'Last Month Negative Salary', p.last_month_negative_salary);
     drawRow('Drop Off Counts', p.dropoffs_count, 'Vehicle Fine', p.vehicle_fine);
     drawRow('Pick Up Cost', p.pickup_cost, 'Vehicle Salik', p.vehicle_salik);
     drawRow('Drop Off Cost', p.dropoff_cost, 'Vehicle Maintenance', p.vehicle_maintenance);
@@ -353,27 +356,36 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     drawRow('COD Deficit', p.cod_deficit, 'Workman Comp Insurance', p.workman_comp_insurance);
     drawRow('Wallet Paid', p.wallet_paid_distance, 'Comfort Zone Rewards', p.comfort_zone_rewards);
     drawRow('Clawback Deduction', p.clawback_deduction, 'Paid By (Cash/C3)', p.paid_by);
-    drawRow('Hold Salary', p.hold_salary, 'Net Salary Payable', p.net_salary_payable);
+    drawRow('Hold Salary', p.hold_salary, '', '');
 
     y += 10;
 
     // --- TOTALS ---
+    // Gross Salary (Green Box)
     doc.rect(30, y, 260, 25).fill(green);
     doc.fillColor('white').font('Helvetica-Bold').fontSize(9).text('GROSS SALARY', 30, y + 8, { width: 200 });
     doc.text(`AED ${formatAmt(p.gross_salary)}`, 230, y + 8, { width: 60, align: 'right' });
 
-    doc.rect(300, y, 265, 25).fill(darkBlue);
-    doc.text('NET SALARY PAYABLE', 300, y + 8, { width: 200 });
-    doc.text(`AED ${formatAmt(p.net_salary_payable)}`, 505, y + 8, { width: 60, align: 'right' });
+    // Total Deductions (Red Box)
+    doc.rect(300, y, 265, 25).fill(red);
+    doc.text('TOTAL DEDUCTIONS', 300, y + 8, { width: 200 });
+    doc.text(`AED ${formatAmt(p.total_deductions)}`, 505, y + 8, { width: 60, align: 'right' });
 
-    // --- FOOTER (Aapka Naam Professional Tarike Se) ---
-    y += 50;
-    doc.fillColor('black').fontSize(8).font('Helvetica');
+    y += 45;
+
+    // --- NET SALARY (Highlighted) ---
+    doc.rect(30, y, 535, 35).fill(green);
+    doc.fillColor('white').fontSize(12).text('NET SALARY PAYABLE', 40, y + 10);
+    doc.text(`AED ${formatAmt(p.net_salary_payable)}`, 400, y + 10, { width: 155, align: 'right' });
+
+    // --- FOOTER ---
+    y += 60;
+    doc.fillColor('black').fontSize(8).font('Helvetica-Bold');
     doc.text('NOTE: If you have any concern related to payslip please contact your city POC.', 30, y);
     
     y += 20;
-    doc.fontSize(10).font('Helvetica-Bold').text('M D SHAKEEL', 30, y);
-    doc.fontSize(8).font('Helvetica').text('OWNER - DUBAI & SUH', 30, y + 12);
+    doc.text('M D SHAKEEL', 30, y);
+    doc.font('Helvetica').text('DUBAI & SUH', 30, y + 12);
     
     doc.font('Helvetica-Bold').text('AUTHORIZED BY_______', 400, y + 12, { width: 155, align: 'right' });
 
@@ -384,14 +396,13 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     doc.rect(365, y, 200, 20).fill(darkBlue);
     doc.text('AUTHORIZED SIGNATURE', 365, y + 6, { align: 'center', width: 200 });
 
-        doc.end();
+    doc.end();
 
   } catch (err) {
     console.error("PDF ERROR:", err);
     res.status(500).json({ success: false, message: 'PDF generate nahi ho payi' });
   }
 });
-
 // 9. Rider Profile Photo Upload (YEH NAYA CODE HAI)
 app.post('/api/rider/upload-photo', upload.single('photo'), async (req, res) => {
   try {
