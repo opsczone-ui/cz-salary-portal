@@ -36,7 +36,7 @@ app.post('/api/admin/login', async (req, res) => {
   } catch (err) { res.status(500).json({ success: false, message: 'Server error' }); }
 });
 
-// 2. Excel Upload
+// 2. Excel Upload (Ultra Fast)
 app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ success: false, message: 'File nahi mili' });
@@ -78,35 +78,23 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
 
       const netSalary = parseAmt(cleanRow['finalriderpayout'] || cleanRow['netsalarypayable']);
       const grossSalary = parseAmt(cleanRow['netriderpayment'] || cleanRow['grosssalary']);
-      const totalDeductions = parseAmt(cleanRow['totaldeductions']) || (grossSalary > netSalary ? grossSalary - netSalary : 0);
+      const totalDeductions = grossSalary > netSalary ? grossSalary - netSalary : 0;
+      const completedDeliveries = parseAmt(cleanRow['completeddeliveries'] || cleanRow['completed_deliveries']);
 
       ridersData.push([riderId, riderName, 'Bike Rider', city]);
       
-      // Save all fields to database
+      // Yahan humne 6 values add ki hain
       payslipsData.push([
-        riderId, monthLabel, grossSalary, totalDeductions, netSalary,
-        parseAmt(cleanRow['pickupscount'] || cleanRow['pickups']),
-        parseAmt(cleanRow['dropoffscount'] || cleanRow['dropoffs']),
-        parseAmt(cleanRow['pickupcost'] || cleanRow['pickuppayment']),
-        parseAmt(cleanRow['dropoffcost'] || cleanRow['dropoffpayment']),
-        parseAmt(cleanRow['distanceamount']),
-        parseAmt(cleanRow['riderincentive']),
-        parseAmt(cleanRow['returntrips'] || cleanRow['returnorder']),
-        parseAmt(cleanRow['specialprojects']),
-        parseAmt(cleanRow['unpaidincentive']),
-        parseAmt(cleanRow['adjustmentpayment'] || cleanRow['adjustments']),
-        parseAmt(cleanRow['salik']),
-        parseAmt(cleanRow['vehiclesalik']),
-        parseAmt(cleanRow['lessorderpenalty']),
-        parseAmt(cleanRow['lateloginpenalty']),
-        parseAmt(cleanRow['companyloan']),
-        parseAmt(cleanRow['operatingpermits']),
-        parseAmt(cleanRow['codpenalty']),
-        parseAmt(cleanRow['simextrausage']),
-        parseAmt(cleanRow['negativesalary'])
+        riderId, 
+        monthLabel, 
+        grossSalary, 
+        totalDeductions, 
+        netSalary,
+        completedDeliveries
       ]);
     }
 
+    // Bulk Insert Riders
     if (ridersData.length > 0) {
       for (let i = 0; i < ridersData.length; i += 1000) {
         const chunk = ridersData.slice(i, i + 1000);
@@ -119,18 +107,21 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       }
     }
 
+    // Bulk Insert Payslips
     if (payslipsData.length > 0) {
       for (let i = 0; i < payslipsData.length; i += 1000) {
         const chunk = payslipsData.slice(i, i + 1000);
+        // Yahan 6 columns hain aur $ j*6+1 wali logic hai
         const payslipQuery = `
           INSERT INTO payslips (
-            rider_id, month_label, gross_salary, total_deductions, net_salary_payable,
-            pickups_count, dropoffs_count, pickup_cost, dropoff_cost, distance_amount,
-            rider_incentive, return_order, special_projects, unpaid_incentive, adjustment_payment,
-            salik, vehicle_salik, less_order_penalty, late_login_penalty, company_loan,
-            operating_permits, cod_penalty, sim_extra_usage, negative_salary
+            rider_id, 
+            month_label, 
+            gross_salary, 
+            total_deductions, 
+            net_salary_payable, 
+            completed_deliveries
           ) 
-          VALUES ${chunk.map((_, j) => `(${Array.from({length: 24}, (_, i) => `$${j*24+i+1}`).join(',')})`).join(',')}
+          VALUES ${chunk.map((_, j) => `($${j*6+1}, $${j*6+2}, $${j*6+3}, $${j*6+4}, $${j*6+5}, $${j*6+6})`).join(',')}
           ON CONFLICT DO NOTHING
         `;
         await pool.query(payslipQuery, chunk.flat());
@@ -145,7 +136,6 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
     res.status(500).json({ success: false, message: err.message }); 
   }
 });
-
 // 3. Admin Payslips History
 app.get('/api/admin/payslips', async (req, res) => {
   try {
@@ -217,8 +207,10 @@ app.post('/api/rider/login', async (req, res) => {
 // 7. Rider Payslips Fetch
 app.get('/api/rider/payslips/:riderId', async (req, res) => {
   try {
+    // Yahan humne completed_deliveries add kar diya hai
     const result = await pool.query(
-      `SELECT * FROM payslips WHERE rider_id = $1 ORDER BY created_at DESC`, 
+      `SELECT id, rider_id, month_label, gross_salary, total_deductions, net_salary_payable, completed_deliveries, created_at 
+       FROM payslips WHERE rider_id = $1 ORDER BY created_at DESC`, 
       [req.params.riderId]
     );
     res.json({ success: true, payslips: result.rows });
@@ -226,7 +218,6 @@ app.get('/api/rider/payslips/:riderId', async (req, res) => {
     res.status(500).json({ success: false, message: 'Server error' }); 
   }
 });
-
 // 8. Rider Payslip PDF Download (Professional Format)
 app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
   try {
