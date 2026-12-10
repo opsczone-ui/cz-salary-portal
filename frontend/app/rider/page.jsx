@@ -22,19 +22,39 @@ export default function RiderDashboard() {
     const parsedRider = JSON.parse(riderInfo);
     setRider(parsedRider);
 
-    const fetchPayslips = async () => {
+        const fetchPayslips = async () => {
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-        const res = await axios.get(`${apiUrl}/api/rider/payslips/${parsedRider.rider_id}`);
+        // Sahi API URL setup
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://cz-salary-portal.onrender.com';
+        
+        // Timeout lagaya hai taaki browser infinite wait na kare
+        const res = await axios.get(`${apiUrl}/api/rider/payslips/${parsedRider.rider_id}`, { timeout: 20000 });
+        
         setPayslips(res.data.payslips || []);
+        
+        // Celebration Check (350+ Deliveries)
+        const hasHighDeliveries = res.data.payslips.some(p => Number(p.completed_deliveries) >= 350);
+        if (hasHighDeliveries) {
+          const duration = 10 * 1000;
+          const animationEnd = Date.now() + duration;
+          const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 50 };
+
+          const interval = setInterval(function() {
+            const timeLeft = animationEnd - Date.now();
+            if (timeLeft <= 0) return clearInterval(interval);
+            const particleCount = 50 * (timeLeft / duration);
+            confetti({ ...defaults, particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } });
+          }, 250);
+        }
       } catch (err) {
-        console.error(err);
+        console.error("Data fetch error:", err);
+        // Agar backend reply na kare toh error message dikhaye
+        alert('Server se connect nahi ho paya. Kripya page refresh karein.');
       } finally {
-        setLoading(false);
+        setLoading(false); // Loading hamesha false hoga
       }
     };
     fetchPayslips();
-  }, []);
 
   if (loading) return <div className="min-h-screen bg-gray-100 flex items-center justify-center text-xl font-bold">Loading...</div>;
   if (!rider) return null;
