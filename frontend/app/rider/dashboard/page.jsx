@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-
+import confetti from 'canvas-confetti'; // <-- Yeh nayi line hai
 export default function RiderDashboard() {
   const [rider, setRider] = useState(null);
   const [payslips, setPayslips] = useState([]);
@@ -34,7 +34,31 @@ export default function RiderDashboard() {
     };
     fetchPayslips();
   }, []);
+  // Celebration Effect (Naya Code)
+  useEffect(() => {
+    if (payslips.length > 0) {
+      // Check karein ke kya kisi month mein 350 se zyada deliveries hain
+      const hasHighDeliveries = payslips.some(p => Number(p.completed_deliveries) >= 350);
+      
+      if (hasHighDeliveries) {
+        // 10 second tak gubbare udao
+        const duration = 10 * 1000;
+        const animationEnd = Date.now() + duration;
+        const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 50 };
 
+        const interval = setInterval(function() {
+          const timeLeft = animationEnd - Date.now();
+
+          if (timeLeft <= 0) {
+            return clearInterval(interval);
+          }
+
+          const particleCount = 50 * (timeLeft / duration);
+          confetti({ ...defaults, particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } });
+        }, 250);
+      }
+    }
+  }, [payslips]);
   if (loading) return <div className="min-h-screen bg-gray-100 flex items-center justify-center text-xl font-bold">Loading...</div>;
   if (!rider) return null;
 
@@ -72,7 +96,24 @@ export default function RiderDashboard() {
 
         </div>
       </nav>
-      <div className="p-6 max-w-4xl mx-auto">
+            <div className="p-6 max-w-4xl mx-auto">
+        
+        {/* Celebration Trophy Banner (Naya Code) */}
+        {payslips.some(p => Number(p.completed_deliveries) >= 350) && (
+          <div className="bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 p-6 rounded-2xl shadow-xl mb-6 text-center transform hover:scale-105 transition duration-300">
+            <div className="text-6xl mb-2">🏆</div>
+            <h2 className="text-3xl font-extrabold text-white drop-shadow-md">
+              Performance Excellent!
+            </h2>
+            <p className="text-white font-bold text-lg mt-1">
+              Mubarak ho! Aapne 350+ Deliveries Complete Kar Li Hain!
+            </p>
+            <p className="text-yellow-100 text-sm mt-2">Keep up the great work! 🎉</p>
+          </div>
+        )}
+
+        <h2 className="text-xl font-bold text-gray-900 mb-4">Your Payslips</h2>
+        {/* ... baaki ka purana code ... */}
         <h2 className="text-xl font-bold text-gray-900 mb-4">Your Payslips</h2>
         
         {payslips.length === 0 ? (
