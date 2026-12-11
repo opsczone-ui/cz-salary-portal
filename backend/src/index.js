@@ -100,7 +100,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         parseAmt(cleanRow['unpaidincentive']),     // Unpaid Incentive
         parseAmt(cleanRow['riderspecialprojectpayment']), // Special Projects
         parseAmt(cleanRow['riderpositiveadjustment']), // Adjustment Payment
-        parseAmt(cleanRow['salik']),               // Salik
+        parseAmt(cleanRow['salik']),               // Income Salik
         parseAmt(cleanRow['coddeficit']),          // COD Deficit
         parseAmt(cleanRow['hurrierriderwalletpayment']), // Wallet Paid
         parseAmt(cleanRow['inventorydeduction']),  // Inventory Deduction
@@ -111,7 +111,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         // Deductions Side
         parseAmt(cleanRow['negativesalary']),      // Last Month Negative Salary
         parseAmt(cleanRow['fine']),                // Vehicle Fine
-        parseAmt(cleanRow['vehiclesalik']),
+        parseAmt(cleanRow['vehiclesalik']), // Vehicle Salik (Deduction)
         parseAmt(cleanRow['maintenance']),         // Vehicle Maintenance
         parseAmt(cleanRow['previousadvance']),     // Previous Advance
         parseAmt(cleanRow['newloanrecovery'] || cleanRow['oldloanrecovery']), // Company Loan
@@ -147,21 +147,21 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       for (let i = 0; i < payslipsData.length; i += 1000) {
         const chunk = payslipsData.slice(i, i + 1000);
         const payslipQuery = `
-          INSERT INTO payslips (
-            rider_id, month_label, gross_salary, total_deductions, net_salary_payable, completed_deliveries,
-            pickups_count, dropoffs_count, pickup_cost, dropoff_cost, return_order, distance_amount, 
-            rider_incentive, unpaid_incentive, special_projects, adjustment_payment, salik,
-            cod_deficit, wallet_paid_distance, inventory_deduction, inventory_claim_return, clawback_deduction, hold_salary,
-            last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
-            company_loan, operating_permits, advances, cod_penalty, less_order_penalty, performance_penalty, 
-            medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards, paid_by, working_city
-          ) 
-          VALUES ${chunk.map((_, j) => {
-            const offset = j * 40;
-            return `(${Array.from({length: 40}, (_, i) => `$${offset + i + 1}`).join(',')})`;
-          }).join(',')}
-          ON CONFLICT DO NOTHING
-        `;
+  INSERT INTO payslips (
+    rider_id, month_label, gross_salary, total_deductions, net_salary_payable, completed_deliveries,
+    pickups_count, dropoffs_count, pickup_cost, dropoff_cost, return_order, distance_amount, 
+    rider_incentive, unpaid_incentive, special_projects, adjustment_payment, salik, income_salik,
+    cod_deficit, wallet_paid_distance, inventory_deduction, inventory_claim_return, clawback_deduction, hold_salary,
+    last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
+    company_loan, operating_permits, advances, cod_penalty, less_order_penalty, performance_penalty, 
+    medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards, paid_by, working_city
+  ) 
+  VALUES ${chunk.map((_, j) => {
+    const offset = j * 41; // 41 columns hain ab
+    return `(${Array.from({length: 41}, (_, i) => `$${offset + i + 1}`).join(',')})`;
+  }).join(',')}
+  ON CONFLICT DO NOTHING
+`;
         await pool.query(payslipQuery, chunk.flat());
       }
       successCount = payslipsData.length;
@@ -341,7 +341,9 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     drawRow('Unpaid Incentive', p.unpaid_incentive, 'Advances', p.advances);
     drawRow('Special Projects', p.special_projects, 'COD Penalty', p.cod_penalty);
     drawRow('Adjustment Payment', p.adjustment_payment, 'Less Order Penalty', p.less_order_penalty);
-    drawRow('Salik', p.salik, 'Performance Penalty', p.performance_penalty);
+    drawRow('Salik', p.income_salik, 'Vehicle Salik', p.vehicle_salik);
+drawRow('Inventory Deduction', p.inventory_deduction, 'Performance Penalty', p.performance_penalty);
+    drawRow('', '', 'Performance Penalty', p.performance_penalty);
     drawRow('Inventory Deduction', p.inventory_deduction, 'Medical Insurance', p.medical_insurance);
     drawRow('Inventory Claim Return', p.inventory_claim_return, 'Sim Extra Usage', p.sim_extra_usage);
     drawRow('COD Deficit', p.cod_deficit, 'Workman Comp Insurance', p.workman_comp_insurance);
