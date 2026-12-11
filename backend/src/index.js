@@ -84,7 +84,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       payslipsData.push([
         riderId, 
         monthLabel, 
-        parseAmt(cleanRow['grosssalary']),       
+        parseAmt(cleanRow['netriderpayment']), // Gross Salary (Net Rider Payment)       
         parseAmt(cleanRow['totaldeductions']),   
         parseAmt(cleanRow['netsalarypayable'] || cleanRow['finalriderpayout']), 
         parseAmt(cleanRow['totalcompleteddeliveries'] || cleanRow['completeddeliveries']),
@@ -306,14 +306,16 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
 
     doc.moveTo(30, detailsY + 45).lineTo(565, detailsY + 45).stroke('#e5e7eb');
 
-    // --- TABLE HEADERS ---
+        // --- TABLE HEADERS ---
     const tableY = 180;
     
+    // Income Header (Green)
     doc.rect(30, tableY, 260, 25).fill(green);
     doc.fillColor('white').fontSize(10).font('Helvetica-Bold').text('INCOME', 30, tableY + 8, { align: 'center', width: 260 });
     
+    // Deductions Header (Red)
     doc.rect(300, tableY, 265, 25).fill(red);
-    doc.text('DEDUCTIONS', 300, tableY + 8, { align: 'center', width: 265 });
+    doc.fillColor('white').fontSize(10).font('Helvetica-Bold').text('DEDUCTIONS', 300, tableY + 8, { align: 'center', width: 265 });
 
     // --- TABLE ROWS ---
     doc.fillColor('black').fontSize(8).font('Helvetica');
@@ -330,7 +332,6 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
       y += 16; 
     };
 
-    // Rows Data
     drawRow('Pick Up Counts', p.pickups_count, 'Last Month Negative Salary', p.last_month_negative_salary);
     drawRow('Drop Off Counts', p.dropoffs_count, 'Vehicle Fine', p.vehicle_fine);
     drawRow('Pick Up Cost', p.pickup_cost, 'Vehicle Salik', p.vehicle_salik);
@@ -341,9 +342,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     drawRow('Unpaid Incentive', p.unpaid_incentive, 'Advances', p.advances);
     drawRow('Special Projects', p.special_projects, 'COD Penalty', p.cod_penalty);
     drawRow('Adjustment Payment', p.adjustment_payment, 'Less Order Penalty', p.less_order_penalty);
-    drawRow('Salik', p.income_salik, 'Vehicle Salik', p.vehicle_salik);
-drawRow('Inventory Deduction', p.inventory_deduction, 'Performance Penalty', p.performance_penalty);
-    drawRow('', '', 'Performance Penalty', p.performance_penalty);
+    drawRow('Salik', p.salik, 'Performance Penalty', p.performance_penalty);
     drawRow('Inventory Deduction', p.inventory_deduction, 'Medical Insurance', p.medical_insurance);
     drawRow('Inventory Claim Return', p.inventory_claim_return, 'Sim Extra Usage', p.sim_extra_usage);
     drawRow('COD Deficit', p.cod_deficit, 'Workman Comp Insurance', p.workman_comp_insurance);
@@ -354,10 +353,12 @@ drawRow('Inventory Deduction', p.inventory_deduction, 'Performance Penalty', p.p
     y += 10;
 
     // --- TOTALS ---
+    // Gross Salary (Green Box)
     doc.rect(30, y, 260, 25).fill(green);
     doc.fillColor('white').font('Helvetica-Bold').fontSize(9).text('GROSS SALARY', 30, y + 8, { width: 200 });
     doc.text(`AED ${formatAmt(p.gross_salary)}`, 230, y + 8, { width: 60, align: 'right' });
 
+    // Total Deductions (Red Box)
     doc.rect(300, y, 265, 25).fill(red);
     doc.text('TOTAL DEDUCTIONS', 300, y + 8, { width: 200 });
     doc.text(`AED ${formatAmt(p.total_deductions)}`, 505, y + 8, { width: 60, align: 'right' });
