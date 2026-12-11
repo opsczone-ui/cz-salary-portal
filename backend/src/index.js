@@ -51,7 +51,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
     const ridersData = [];
     const payslipsData = [];
 
-    for (const row of data) {
+        for (const row of data) {
       const cleanRow = {};
       for (let key in row) {
         cleanRow[key.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()] = row[key];
@@ -68,7 +68,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         monthLabel = `${months[Number(cleanRow['month']) - 1]}-${String(cleanRow['year']).slice(-2)}`;
       } else if (cleanRow['monthyear']) {
-        monthLabel = cleanRow['monthyear']; 
+        monthLabel = cleanRow['monthyear'];
       }
 
       const parseAmt = (val) => {
@@ -80,51 +80,51 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
 
       ridersData.push([riderId, riderName, 'Bike Rider', city]);
       
-      // Excel columns ke exact naam ke hisaab se mapping
+      // Yahan 40 values hain (Excel ke columns se match)
       payslipsData.push([
         riderId, 
         monthLabel, 
-        parseAmt(cleanRow['grosssalary']),
-        parseAmt(cleanRow['totaldeductions']),     // Total Deductions
-        parseAmt(cleanRow['netsalarypayable'] || cleanRow['finalriderpayout']),
-        parseAmt(cleanRow['totalcompleteddeliveries']), // Completed Deliveries
+        parseAmt(cleanRow['grosssalary']),       
+        parseAmt(cleanRow['totaldeductions']),   
+        parseAmt(cleanRow['netsalarypayable'] || cleanRow['finalriderpayout']), 
+        parseAmt(cleanRow['totalcompleteddeliveries'] || cleanRow['completeddeliveries']),
         
         // Income Side
-        parseAmt(cleanRow['pickupscount']),        // Pickups Count
-        parseAmt(cleanRow['dropoffscount']),       // Dropoffs Count
-        parseAmt(cleanRow['riderpickuppayment']),  // Rider Pickup Payment (Pickup Cost)
-        parseAmt(cleanRow['riderdropoffpayment']), // Rider Dropoff Payment (Dropoff Cost)
-        parseAmt(cleanRow['riderreturntripspayment']), // Rider Return Trips Payment
-        parseAmt(cleanRow['riderdistancepayment']),    // Rider Distance Payment
-        parseAmt(cleanRow['riderincentive']),      // Rider Incentive
-        parseAmt(cleanRow['unpaidincentive']),     // Unpaid Incentive
-        parseAmt(cleanRow['riderspecialprojectpayment']), // Special Projects
-        parseAmt(cleanRow['riderpositiveadjustment']), // Adjustment Payment
-        parseAmt(cleanRow['salik']),               // Income Salik
-        parseAmt(cleanRow['coddeficit']),          // COD Deficit
-        parseAmt(cleanRow['hurrierriderwalletpayment']), // Wallet Paid
-        parseAmt(cleanRow['inventorydeduction']),  // Inventory Deduction
-        parseAmt(cleanRow['inventoryclaimreturn']),// Inventory Claim Return
-        parseAmt(cleanRow['clawbackdeduction']),   // Clawback Deduction
-        parseAmt(cleanRow['holdsalary']),          // Hold Salary
+        parseAmt(cleanRow['pickupcounts'] || cleanRow['pickupcount']),
+        parseAmt(cleanRow['dropoffs_count'] || cleanRow['dropoffscount'] || cleanRow['dropoffcount']),
+        parseAmt(cleanRow['riderpickuppayment']),
+        parseAmt(cleanRow['riderdropoffpayment']),
+        parseAmt(cleanRow['riderreturntripspayment']),
+        parseAmt(cleanRow['riderdistancepayment']),
+        parseAmt(cleanRow['riderincentive']),
+        parseAmt(cleanRow['unpaidincentive']),
+        parseAmt(cleanRow['riderspecialprojectpayment']),
+        parseAmt(cleanRow['riderpositiveadjustment']),
+        parseAmt(cleanRow['salik']),
+        parseAmt(cleanRow['coddeficit']),
+        parseAmt(cleanRow['hurrierriderwalletpayment']),
+        parseAmt(cleanRow['inventorydeduction']),
+        parseAmt(cleanRow['inventoryclaimreturn']),
+        parseAmt(cleanRow['clawbackdeduction']),
+        parseAmt(cleanRow['holdsalary']),
         
         // Deductions Side
-        parseAmt(cleanRow['negativesalary']),      // Last Month Negative Salary
-        parseAmt(cleanRow['fine']),                // Vehicle Fine
-        parseAmt(cleanRow['vehiclesalik']), // Vehicle Salik (Deduction)
-        parseAmt(cleanRow['maintenance']),         // Vehicle Maintenance
-        parseAmt(cleanRow['previousadvance']),     // Previous Advance
-        parseAmt(cleanRow['newloanrecovery'] || cleanRow['oldloanrecovery']), // Company Loan
-        parseAmt(cleanRow['uacrtafoodpermit']),    // Operating Permits
-        parseAmt(cleanRow['newadvance']),          // Advances
-        parseAmt(cleanRow['lateiloginnoshowpenalty']), // COD Penalty
-        parseAmt(cleanRow['lessorderpenalty']),    // Less Order Penalty
-        parseAmt(cleanRow['ridercompensation']),   // Performance Penalty
-        parseAmt(cleanRow['medicalinsurance']),    // Medical Insurance
-        parseAmt(cleanRow['simextrausage']),       // Sim Extra Usage
-        parseAmt(cleanRow['workmancompinsurance']),// Workman Comp Insurance
-        parseAmt(cleanRow['comfortzonerewards']),  // Comfort Zone Rewards
-        String(cleanRow['paidby'] || 'Cash'),      // Paid By
+        parseAmt(cleanRow['negativesalary']),
+        parseAmt(cleanRow['fine']),
+        parseAmt(cleanRow['vehiclesalik']),
+        parseAmt(cleanRow['maintenance']),
+        parseAmt(cleanRow['previousadvance']),
+        parseAmt(cleanRow['newloanrecovery'] || cleanRow['oldloanrecovery']),
+        parseAmt(cleanRow['uacrtafoodpermit']),
+        parseAmt(cleanRow['newadvance']),
+        parseAmt(cleanRow['lateiloginnoshowpenalty']),
+        parseAmt(cleanRow['lessorderpenalty']),
+        parseAmt(cleanRow['ridercompensation']),
+        parseAmt(cleanRow['medicalinsurance']),
+        parseAmt(cleanRow['simextrausage']),
+        parseAmt(cleanRow['workmancompinsurance']),
+        parseAmt(cleanRow['comfortzonerewards']),
+        String(cleanRow['paidby'] || 'Cash'),
         city
       ]);
     }
@@ -143,25 +143,25 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
     }
 
     // Bulk Insert Payslips
-    if (payslipsData.length > 0) {
+        if (payslipsData.length > 0) {
       for (let i = 0; i < payslipsData.length; i += 1000) {
         const chunk = payslipsData.slice(i, i + 1000);
         const payslipQuery = `
-  INSERT INTO payslips (
-    rider_id, month_label, gross_salary, total_deductions, net_salary_payable, completed_deliveries,
-    pickups_count, dropoffs_count, pickup_cost, dropoff_cost, return_order, distance_amount, 
-    rider_incentive, unpaid_incentive, special_projects, adjustment_payment, 
-    salik, income_salik, cod_deficit, wallet_paid_distance, inventory_deduction, inventory_claim_return, clawback_deduction, hold_salary,
-    last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
-    company_loan, operating_permits, advances, cod_penalty, less_order_penalty, performance_penalty, 
-    medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards, paid_by, working_city
-  ) 
-  VALUES ${chunk.map((_, j) => {
-    const offset = j * 41; // Yahan 41 columns hain
-    return `(${Array.from({length: 41}, (_, i) => `$${offset + i + 1}`).join(',')})`;
-  }).join(',')}
-  ON CONFLICT DO NOTHING
-`;
+          INSERT INTO payslips (
+            rider_id, month_label, gross_salary, total_deductions, net_salary_payable, completed_deliveries,
+            pickups_count, dropoffs_count, pickup_cost, dropoff_cost, return_order, distance_amount, 
+            rider_incentive, unpaid_incentive, special_projects, adjustment_payment, salik,
+            cod_deficit, wallet_paid_distance, inventory_deduction, inventory_claim_return, clawback_deduction, hold_salary,
+            last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
+            company_loan, operating_permits, advances, cod_penalty, less_order_penalty, performance_penalty, 
+            medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards, paid_by, working_city
+          ) 
+          VALUES ${chunk.map((_, j) => {
+            const offset = j * 40; 
+            return `(${Array.from({length: 40}, (_, i) => `$${offset + i + 1}`).join(',')})`;
+          }).join(',')}
+          ON CONFLICT DO NOTHING
+        `;
         await pool.query(payslipQuery, chunk.flat());
       }
       successCount = payslipsData.length;
