@@ -84,9 +84,9 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       payslipsData.push([
         riderId, 
         monthLabel, 
-        parseAmt(cleanRow['finalriderpayout']),    // Gross (Final Rider Payout)
+        parseAmt(cleanRow['grosssalary']),
         parseAmt(cleanRow['totaldeductions']),     // Total Deductions
-        parseAmt(cleanRow['netriderpayment']),     // Net Rider Payment
+        parseAmt(cleanRow['netsalarypayable'] || cleanRow['finalriderpayout']),
         parseAmt(cleanRow['totalcompleteddeliveries']), // Completed Deliveries
         
         // Income Side
@@ -111,7 +111,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         // Deductions Side
         parseAmt(cleanRow['negativesalary']),      // Last Month Negative Salary
         parseAmt(cleanRow['fine']),                // Vehicle Fine
-        parseAmt(cleanRow['salik_1'] || cleanRow['vehiclesalik']), // Vehicle Salik
+        parseAmt(cleanRow['vehiclesalik']),
         parseAmt(cleanRow['maintenance']),         // Vehicle Maintenance
         parseAmt(cleanRow['previousadvance']),     // Previous Advance
         parseAmt(cleanRow['newloanrecovery'] || cleanRow['oldloanrecovery']), // Company Loan
