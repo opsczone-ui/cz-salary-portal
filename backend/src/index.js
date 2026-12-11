@@ -150,14 +150,14 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   INSERT INTO payslips (
     rider_id, month_label, gross_salary, total_deductions, net_salary_payable, completed_deliveries,
     pickups_count, dropoffs_count, pickup_cost, dropoff_cost, return_order, distance_amount, 
-    rider_incentive, unpaid_incentive, special_projects, adjustment_payment, salik, income_salik,
-    cod_deficit, wallet_paid_distance, inventory_deduction, inventory_claim_return, clawback_deduction, hold_salary,
+    rider_incentive, unpaid_incentive, special_projects, adjustment_payment, 
+    salik, income_salik, cod_deficit, wallet_paid_distance, inventory_deduction, inventory_claim_return, clawback_deduction, hold_salary,
     last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
     company_loan, operating_permits, advances, cod_penalty, less_order_penalty, performance_penalty, 
     medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards, paid_by, working_city
   ) 
   VALUES ${chunk.map((_, j) => {
-    const offset = j * 41; // 41 columns hain ab
+    const offset = j * 41; // Yahan 41 columns hain
     return `(${Array.from({length: 41}, (_, i) => `$${offset + i + 1}`).join(',')})`;
   }).join(',')}
   ON CONFLICT DO NOTHING
