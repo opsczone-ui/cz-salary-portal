@@ -37,7 +37,6 @@ app.post('/api/admin/login', async (req, res) => {
 });
 
 // 2. Excel Upload (Ultra Fast)
-// 2. Excel Upload (Ultra Fast)
 app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ success: false, message: 'File nahi mili' });
@@ -81,56 +80,56 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
 
       ridersData.push([riderId, riderName, 'Bike Rider', city]);
       
-      // Excel columns se Database columns mein exact mapping
+      // Excel columns ke exact naam ke hisaab se mapping
       payslipsData.push([
         riderId, 
         monthLabel, 
-        parseAmt(cleanRow['grosssalary']),       
-        parseAmt(cleanRow['totaldeductions']),
-        parseAmt(cleanRow['netsalarypayable']),  
-        parseAmt(cleanRow['completeddeliveries'] || cleanRow['completed_deliveries'] || cleanRow['totalcompleteddeliveries']),
+        parseAmt(cleanRow['finalriderpayout']),    // Gross (Final Rider Payout)
+        parseAmt(cleanRow['totaldeductions']),     // Total Deductions
+        parseAmt(cleanRow['netriderpayment']),     // Net Rider Payment
+        parseAmt(cleanRow['totalcompleteddeliveries']), // Completed Deliveries
         
-        // Earnings
-        parseAmt(cleanRow['pickupcounts'] || cleanRow['pickupcount']),
-        parseAmt(cleanRow['dropoffcounts'] || cleanRow['dropoffcount']),
-        parseAmt(cleanRow['pickupcost']),
-        parseAmt(cleanRow['dropoffcost']),
-        parseAmt(cleanRow['returnorder']),
-        parseAmt(cleanRow['distanceamount']),
-        parseAmt(cleanRow['riderincentive']),
-        parseAmt(cleanRow['unpaidincentive']),
-        parseAmt(cleanRow['specialprojects'] || cleanRow['specialprojectspayment']),
-        parseAmt(cleanRow['adjustmentpayment']),
-        parseAmt(cleanRow['salik']),
-        parseAmt(cleanRow['coddeficit']),
-        parseAmt(cleanRow['walletpaiddistance']),
-        parseAmt(cleanRow['inventorydeduction']),
-        parseAmt(cleanRow['inventoryclaimreturn']),
-        parseAmt(cleanRow['clawbackdeduction']),
-        parseAmt(cleanRow['holdsalary']),
+        // Income Side
+        parseAmt(cleanRow['pickupscount']),        // Pickups Count
+        parseAmt(cleanRow['dropoffscount']),       // Dropoffs Count
+        parseAmt(cleanRow['riderpickuppayment']),  // Rider Pickup Payment (Pickup Cost)
+        parseAmt(cleanRow['riderdropoffpayment']), // Rider Dropoff Payment (Dropoff Cost)
+        parseAmt(cleanRow['riderreturntripspayment']), // Rider Return Trips Payment
+        parseAmt(cleanRow['riderdistancepayment']),    // Rider Distance Payment
+        parseAmt(cleanRow['riderincentive']),      // Rider Incentive
+        parseAmt(cleanRow['unpaidincentive']),     // Unpaid Incentive
+        parseAmt(cleanRow['riderspecialprojectpayment']), // Special Projects
+        parseAmt(cleanRow['riderpositiveadjustment']), // Adjustment Payment
+        parseAmt(cleanRow['salik']),               // Salik
+        parseAmt(cleanRow['coddeficit']),          // COD Deficit
+        parseAmt(cleanRow['hurrierriderwalletpayment']), // Wallet Paid
+        parseAmt(cleanRow['inventorydeduction']),  // Inventory Deduction
+        parseAmt(cleanRow['inventoryclaimreturn']),// Inventory Claim Return
+        parseAmt(cleanRow['clawbackdeduction']),   // Clawback Deduction
+        parseAmt(cleanRow['holdsalary']),          // Hold Salary
         
-        // Deductions
-        parseAmt(cleanRow['lastmonthnegativesalary']),
-        parseAmt(cleanRow['vehiclefine']),
-        parseAmt(cleanRow['vehiclesalik']),
-        parseAmt(cleanRow['vehiclemaintenance']),
-        parseAmt(cleanRow['previousmonthfinesalikmain'] || cleanRow['previousmonthfine']),
-        parseAmt(cleanRow['companyloan']),
-        parseAmt(cleanRow['operatingpermits']),
-        parseAmt(cleanRow['advances']),
-        parseAmt(cleanRow['codpenalty']),
-        parseAmt(cleanRow['lessorderpenalty']),
-        parseAmt(cleanRow['performancepenalty']),
-        parseAmt(cleanRow['medicalinsurance']),
-        parseAmt(cleanRow['simextrausage']),
-        parseAmt(cleanRow['workmancompinsurance']),
-        parseAmt(cleanRow['comfortzonerewards']),
-        String(cleanRow['paidbycashc'] || cleanRow['paidby'] || 'Cash'),
-        city // working_city
+        // Deductions Side
+        parseAmt(cleanRow['negativesalary']),      // Last Month Negative Salary
+        parseAmt(cleanRow['fine']),                // Vehicle Fine
+        parseAmt(cleanRow['salik_1'] || cleanRow['vehiclesalik']), // Vehicle Salik
+        parseAmt(cleanRow['maintenance']),         // Vehicle Maintenance
+        parseAmt(cleanRow['previousadvance']),     // Previous Advance
+        parseAmt(cleanRow['newloanrecovery'] || cleanRow['oldloanrecovery']), // Company Loan
+        parseAmt(cleanRow['uacrtafoodpermit']),    // Operating Permits
+        parseAmt(cleanRow['newadvance']),          // Advances
+        parseAmt(cleanRow['lateiloginnoshowpenalty']), // COD Penalty
+        parseAmt(cleanRow['lessorderpenalty']),    // Less Order Penalty
+        parseAmt(cleanRow['ridercompensation']),   // Performance Penalty
+        parseAmt(cleanRow['medicalinsurance']),    // Medical Insurance
+        parseAmt(cleanRow['simextrausage']),       // Sim Extra Usage
+        parseAmt(cleanRow['workmancompinsurance']),// Workman Comp Insurance
+        parseAmt(cleanRow['comfortzonerewards']),  // Comfort Zone Rewards
+        String(cleanRow['paidby'] || 'Cash'),      // Paid By
+        city
       ]);
     }
 
-    // Insert Riders
+    // Bulk Insert Riders
     if (ridersData.length > 0) {
       for (let i = 0; i < ridersData.length; i += 1000) {
         const chunk = ridersData.slice(i, i + 1000);
@@ -143,7 +142,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       }
     }
 
-    // Insert Payslips
+    // Bulk Insert Payslips
     if (payslipsData.length > 0) {
       for (let i = 0; i < payslipsData.length; i += 1000) {
         const chunk = payslipsData.slice(i, i + 1000);
@@ -158,7 +157,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
             medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards, paid_by, working_city
           ) 
           VALUES ${chunk.map((_, j) => {
-            const offset = j * 40; // Total 40 columns
+            const offset = j * 40;
             return `(${Array.from({length: 40}, (_, i) => `$${offset + i + 1}`).join(',')})`;
           }).join(',')}
           ON CONFLICT DO NOTHING
