@@ -80,17 +80,18 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
 
       ridersData.push([riderId, riderName, 'Bike Rider', city]);
       
+            // EXACT Excel Column Mapping
       payslipsData.push([
         riderId, 
         monthLabel, 
-        parseAmt(cleanRow['finalriderpayout'] || cleanRow['grosssalary']), 
+        parseAmt(cleanRow['grosssalary'] || cleanRow['finalriderpayout']), 
         parseAmt(cleanRow['totaldeductions']),
         parseAmt(cleanRow['netsalarypayable'] || cleanRow['netriderpayment']), 
-        parseAmt(cleanRow['totalcompleteddeliveries']),
+        parseAmt(cleanRow['completeddeliveries'] || cleanRow['totalcompleteddeliveries']),
         
         // Income Side
-        parseAmt(cleanRow['pickupscount'] || cleanRow['pickupcounts']),
-        parseAmt(cleanRow['dropoffscount'] || cleanRow['dropoffs_count']),
+        parseAmt(cleanRow['pickupscount']),
+        parseAmt(cleanRow['dropoffscount']),
         parseAmt(cleanRow['riderpickuppayment']),
         parseAmt(cleanRow['riderdropoffpayment']),
         parseAmt(cleanRow['riderreturntripspayment']),
@@ -101,7 +102,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         parseAmt(cleanRow['riderpositiveadjustment']),
         parseAmt(cleanRow['salik']),
         parseAmt(cleanRow['coddeficit']),
-        parseAmt(cleanRow['hurrierriderwalletpayment'] || cleanRow['walletpaiddistance']),
+        parseAmt(cleanRow['hurrierriderwalletpayment']),
         parseAmt(cleanRow['inventorydeduction']),
         parseAmt(cleanRow['inventoryclaimreturn']),
         parseAmt(cleanRow['clawbackdeduction']),
@@ -113,13 +114,13 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         parseAmt(cleanRow['vehiclesalik']),
         parseAmt(cleanRow['maintenance']),
         parseAmt(cleanRow['previousmonthfinesalikmain'] || cleanRow['previousmonthfine']),
-        parseAmt(cleanRow['oldloanrecovery'] || cleanRow['oldcompanyloan']), 
-        parseAmt(cleanRow['newloanrecovery'] || cleanRow['newcompanyloan']), 
-        parseAmt(cleanRow['uacrtafoodpermit'] || cleanRow['operatingpermits']),
-        parseAmt(cleanRow['previousadvance'] || cleanRow['advances']),
-        parseAmt(cleanRow['lateiloginnoshowpenalty'] || cleanRow['codpenalty']),
+        parseAmt(cleanRow['oldloanrecovery']), 
+        parseAmt(cleanRow['newloanrecovery']), 
+        parseAmt(cleanRow['uacrtafoodpermit']),
+        parseAmt(cleanRow['previousadvance']),
+        parseAmt(cleanRow['lateiloginnoshowpenalty']),
         parseAmt(cleanRow['lessorderpenalty']),
-        parseAmt(cleanRow['ridercompensation'] || cleanRow['performancepenalty']),
+        parseAmt(cleanRow['ridercompensation']),
         parseAmt(cleanRow['medicalinsurance']),
         parseAmt(cleanRow['simextrausage']),
         parseAmt(cleanRow['workmancompinsurance']),
