@@ -86,7 +86,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   parseAmt(cleanRow['netriderpayment']),        // Gross Salary
   parseAmt(cleanRow['totaldeductions']),        // Total Deductions
   parseAmt(cleanRow['finalriderpayout']),       // Net Salary
-  parseAmt(cleanRow['completeddeliveries']),    // Completed Deliveries
+  parseAmt(cleanRow['totalcompleteddeliveries']), // Completed Deliveries
   
   // Income Side
   parseAmt(cleanRow['pickupscount']),
