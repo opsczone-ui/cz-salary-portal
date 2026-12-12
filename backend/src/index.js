@@ -81,13 +81,13 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       ridersData.push([riderId, riderName, 'Bike Rider', city]);
       
             // EXACT Excel Column Mapping
-      payslipsData.push([
+            payslipsData.push([
         riderId, 
         monthLabel, 
-        parseAmt(cleanRow['grosssalary'] || cleanRow['finalriderpayout']), 
+        parseAmt(cleanRow['netriderpayment']), // Gross Salary (Net Rider Payment)
         parseAmt(cleanRow['totaldeductions']),
-        parseAmt(cleanRow['netsalarypayable'] || cleanRow['netriderpayment']), 
-        parseAmt(cleanRow['completeddeliveries'] || cleanRow['totalcompleteddeliveries']),
+        parseAmt(cleanRow['finalriderpayout']), // Net Salary (Final Rider Payout)
+        parseAmt(cleanRow['totalcompleteddeliveries']),
         
         // Income Side
         parseAmt(cleanRow['pickupscount']),
@@ -113,7 +113,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         parseAmt(cleanRow['fine']),
         parseAmt(cleanRow['vehiclesalik']),
         parseAmt(cleanRow['maintenance']),
-        parseAmt(cleanRow['previousmonthfinesalikmain'] || cleanRow['previousmonthfine']),
+        parseAmt(cleanRow['previousmonthfinesalikmain']),
         parseAmt(cleanRow['oldloanrecovery']), 
         parseAmt(cleanRow['newloanrecovery']), 
         parseAmt(cleanRow['uacrtafoodpermit']),
