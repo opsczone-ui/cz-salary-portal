@@ -51,7 +51,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
     const ridersData = [];
     const payslipsData = [];
 
-        for (const row of data) {
+    for (const row of data) {
       const cleanRow = {};
       for (let key in row) {
         cleanRow[key.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()] = row[key];
@@ -80,18 +80,17 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
 
       ridersData.push([riderId, riderName, 'Bike Rider', city]);
       
-      // Yahan 40 values hain (Excel ke columns se match)
       payslipsData.push([
         riderId, 
         monthLabel, 
-        parseAmt(cleanRow['netriderpayment']), // Gross Salary (Net Rider Payment)       
-        parseAmt(cleanRow['totaldeductions']),   
-        parseAmt(cleanRow['netsalarypayable'] || cleanRow['finalriderpayout']), 
-        parseAmt(cleanRow['totalcompleteddeliveries'] || cleanRow['completeddeliveries']),
+        parseAmt(cleanRow['finalriderpayout'] || cleanRow['grosssalary']), 
+        parseAmt(cleanRow['totaldeductions']),
+        parseAmt(cleanRow['netsalarypayable'] || cleanRow['netriderpayment']), 
+        parseAmt(cleanRow['totalcompleteddeliveries']),
         
         // Income Side
-        parseAmt(cleanRow['pickupcounts'] || cleanRow['pickupcount']),
-        parseAmt(cleanRow['dropoffs_count'] || cleanRow['dropoffscount'] || cleanRow['dropoffcount']),
+        parseAmt(cleanRow['pickupscount'] || cleanRow['pickupcounts']),
+        parseAmt(cleanRow['dropoffscount'] || cleanRow['dropoffs_count']),
         parseAmt(cleanRow['riderpickuppayment']),
         parseAmt(cleanRow['riderdropoffpayment']),
         parseAmt(cleanRow['riderreturntripspayment']),
@@ -102,7 +101,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         parseAmt(cleanRow['riderpositiveadjustment']),
         parseAmt(cleanRow['salik']),
         parseAmt(cleanRow['coddeficit']),
-        parseAmt(cleanRow['hurrierriderwalletpayment']),
+        parseAmt(cleanRow['hurrierriderwalletpayment'] || cleanRow['walletpaiddistance']),
         parseAmt(cleanRow['inventorydeduction']),
         parseAmt(cleanRow['inventoryclaimreturn']),
         parseAmt(cleanRow['clawbackdeduction']),
@@ -113,13 +112,14 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         parseAmt(cleanRow['fine']),
         parseAmt(cleanRow['vehiclesalik']),
         parseAmt(cleanRow['maintenance']),
-        parseAmt(cleanRow['previousadvance']),
-        parseAmt(cleanRow['newloanrecovery'] || cleanRow['oldloanrecovery']),
-        parseAmt(cleanRow['uacrtafoodpermit']),
-        parseAmt(cleanRow['newadvance']),
-        parseAmt(cleanRow['lateiloginnoshowpenalty']),
+        parseAmt(cleanRow['previousmonthfinesalikmain'] || cleanRow['previousmonthfine']),
+        parseAmt(cleanRow['oldloanrecovery'] || cleanRow['oldcompanyloan']), 
+        parseAmt(cleanRow['newloanrecovery'] || cleanRow['newcompanyloan']), 
+        parseAmt(cleanRow['uacrtafoodpermit'] || cleanRow['operatingpermits']),
+        parseAmt(cleanRow['previousadvance'] || cleanRow['advances']),
+        parseAmt(cleanRow['lateiloginnoshowpenalty'] || cleanRow['codpenalty']),
         parseAmt(cleanRow['lessorderpenalty']),
-        parseAmt(cleanRow['ridercompensation']),
+        parseAmt(cleanRow['ridercompensation'] || cleanRow['performancepenalty']),
         parseAmt(cleanRow['medicalinsurance']),
         parseAmt(cleanRow['simextrausage']),
         parseAmt(cleanRow['workmancompinsurance']),
@@ -129,7 +129,6 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       ]);
     }
 
-    // Bulk Insert Riders
     if (ridersData.length > 0) {
       for (let i = 0; i < ridersData.length; i += 1000) {
         const chunk = ridersData.slice(i, i + 1000);
@@ -142,8 +141,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       }
     }
 
-    // Bulk Insert Payslips
-        if (payslipsData.length > 0) {
+    if (payslipsData.length > 0) {
       for (let i = 0; i < payslipsData.length; i += 1000) {
         const chunk = payslipsData.slice(i, i + 1000);
         const payslipQuery = `
@@ -153,12 +151,12 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
             rider_incentive, unpaid_incentive, special_projects, adjustment_payment, salik,
             cod_deficit, wallet_paid_distance, inventory_deduction, inventory_claim_return, clawback_deduction, hold_salary,
             last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
-            company_loan, operating_permits, advances, cod_penalty, less_order_penalty, performance_penalty, 
+            old_company_loan, new_company_loan, operating_permits, advances, cod_penalty, less_order_penalty, performance_penalty, 
             medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards, paid_by, working_city
           ) 
           VALUES ${chunk.map((_, j) => {
-            const offset = j * 40; 
-            return `(${Array.from({length: 40}, (_, i) => `$${offset + i + 1}`).join(',')})`;
+            const offset = j * 41; 
+            return `(${Array.from({length: 41}, (_, i) => `$${offset + i + 1}`).join(',')})`;
           }).join(',')}
           ON CONFLICT DO NOTHING
         `;
@@ -173,7 +171,8 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
     console.error("UPLOAD ERROR:", err);
     res.status(500).json({ success: false, message: err.message }); 
   }
-});// 3. Admin Payslips History
+});
+// 3. Admin Payslips History
 app.get('/api/admin/payslips', async (req, res) => {
   try {
     const result = await pool.query(`
@@ -394,7 +393,9 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     console.error("PDF ERROR:", err);
     res.status(500).json({ success: false, message: 'PDF generate nahi ho payi' });
   }
-});// 9. Rider Profile Photo Upload (YEH NAYA CODE HAI)
+});
+
+// 9. Rider Profile Photo Upload (YEH NAYA CODE HAI)
 app.post('/api/rider/upload-photo', upload.single('photo'), async (req, res) => {
   try {
     const { rider_id } = req.body;
