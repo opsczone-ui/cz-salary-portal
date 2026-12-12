@@ -81,54 +81,53 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       ridersData.push([riderId, riderName, 'Bike Rider', city]);
       
             // EXACT Excel Column Mapping
-          // Excel columns ke exact naam ke hisaab se mapping
       payslipsData.push([
-        riderId, 
-        monthLabel, 
-        parseAmt(cleanRow['netriderpayment']),       // Gross Salary (Net Rider Payment)
-        parseAmt(cleanRow['totaldeductions']),       // Total Deductions
-        parseAmt(cleanRow['finalriderpayout']),      // Net Salary (Final Rider Payout)
-        parseAmt(cleanRow['totalcompleteddeliveries']), // Completed Deliveries
-        
-        // Income Side
-        parseAmt(cleanRow['pickupscount']),          // Pick Up Counts
-        parseAmt(cleanRow['dropoffscount']),         // Drop Off Counts
-        parseAmt(cleanRow['riderpickuppayment']),    // Pick Up Cost
-        parseAmt(cleanRow['riderdropoffpayment']),   // Drop Off Cost
-        parseAmt(cleanRow['riderreturntripspayment']), // Return Order
-        parseAmt(cleanRow['riderdistancepayment']),  // Distance Amount
-        parseAmt(cleanRow['riderincentive']),        // Rider Incentive
-        parseAmt(cleanRow['unpaidincentive']),       // Unpaid Incentive
-        parseAmt(cleanRow['riderspecialprojectpayment']), // Special Projects
-        parseAmt(cleanRow['riderpositiveadjustment']), // Adjustment Payment
-        parseAmt(cleanRow['salik']),                 // Salik
-        parseAmt(cleanRow['coddeficit']),            // COD Deficit
-        parseAmt(cleanRow['hurrierriderwalletpayment']), // Wallet Paid
-        parseAmt(cleanRow['inventorydeduction']),    // Inventory Deduction
-        parseAmt(cleanRow['inventoryclaimreturn']),  // Inventory Claim Return
-        parseAmt(cleanRow['clawbackdeduction']),     // Clawback Deduction
-        parseAmt(cleanRow['holdsalary']),            // Hold Salary
-        
-        // Deductions Side
-        parseAmt(cleanRow['negativesalary']),        // Last Month Negative Salary
-        parseAmt(cleanRow['fine']),                  // Vehicle Fine
-        parseAmt(cleanRow['vehiclesalik']),          // Vehicle Salik
-        parseAmt(cleanRow['maintenance']),           // Vehicle Maintenance
-        parseAmt(cleanRow['previousmonthfinesalikmain']), // Previous Month Fine
-        parseAmt(cleanRow['oldloanrecovery']),       // Old Company Loan
-        parseAmt(cleanRow['newloanrecovery']),       // New Company Loan
-        parseAmt(cleanRow['uacrtafoodpermit']),      // Operating Permits
-        parseAmt(cleanRow['previousadvance']),       // Advances
-        parseAmt(cleanRow['lateiloginnoshowpenalty']), // COD Penalty
-        parseAmt(cleanRow['lessorderpenalty']),      // Less Order Penalty
-        parseAmt(cleanRow['ridercompensation']),     // Performance Penalty
-        parseAmt(cleanRow['medicalinsurance']),      // Medical Insurance
-        parseAmt(cleanRow['simextrausage']),         // Sim Extra Usage
-        parseAmt(cleanRow['workmancompinsurance']),  // Workman Comp Insurance
-        parseAmt(cleanRow['comfortzonerewards']),    // Comfort Zone Rewards
-        String(cleanRow['paidby'] || 'Cash'),        // Paid By
-        city
-      ]);
+  riderId, 
+  monthLabel, 
+  parseAmt(cleanRow['netriderpayment']),        // Gross Salary (Net Rider Payment)
+  parseAmt(cleanRow['totaldeductions']),        // Total Deductions
+  parseAmt(cleanRow['finalriderpayout']),       // Net Salary (Final Rider Payout)
+  parseAmt(cleanRow['totalcompleteddeliveries']), // Completed Deliveries
+  
+  // Income Side
+  parseAmt(cleanRow['pickupscount']),           // Pickups Count
+  parseAmt(cleanRow['dropoffs_count']),         // Dropoffs Count
+  parseAmt(cleanRow['riderpickuppayment']),     // Pickup Cost
+  parseAmt(cleanRow['riderdropoffpayment']),    // Dropoff Cost
+  parseAmt(cleanRow['riderreturntripspayment']),// Return Order
+  parseAmt(cleanRow['riderdistancepayment']),   // Distance Amount
+  parseAmt(cleanRow['riderincentive']),         // Rider Incentive
+  parseAmt(cleanRow['unpaidincentive']),        // Unpaid Incentive
+  parseAmt(cleanRow['riderspecialprojectpayment']), // Special Projects
+  parseAmt(cleanRow['riderpositiveadjustment']),// Adjustment Payment
+  parseAmt(cleanRow['salik']),                  // Salik
+  parseAmt(cleanRow['coddeficit']),             // COD Deficit
+  parseAmt(cleanRow['hurrierriderwalletpayment']), // Wallet Paid
+  parseAmt(cleanRow['inventorydeduction']),     // Inventory Deduction
+  parseAmt(cleanRow['inventoryclaimreturn']),   // Inventory Claim Return
+  parseAmt(cleanRow['clawbackdeduction']),      // Clawback Deduction
+  parseAmt(cleanRow['holdsalary']),             // Hold Salary
+  
+  // Deductions Side
+  parseAmt(cleanRow['lastmonthnegativesalary']), // Last Month Negative Salary
+  parseAmt(cleanRow['vehiclefine']),            // Vehicle Fine
+  parseAmt(cleanRow['vehiclesalik']),           // Vehicle Salik
+  parseAmt(cleanRow['vehiclemaintenance']),     // Vehicle Maintenance
+  parseAmt(cleanRow['previousmonthfinesalikmain']), // Previous Month Fine
+  parseAmt(cleanRow['oldloanrecovery']),        // Old Company Loan
+  parseAmt(cleanRow['newloanrecovery']),        // New Company Loan
+  parseAmt(cleanRow['uacrtafoodpermit']),       // Operating Permits
+  parseAmt(cleanRow['previousadvance']),        // Previous Advance
+  parseAmt(cleanRow['lateiloginnoshowpenalty']),// COD Penalty
+  parseAmt(cleanRow['lessorderpenalty']),       // Less Order Penalty
+  parseAmt(cleanRow['performancepenalty']),     // Performance Penalty
+  parseAmt(cleanRow['medicalinsurance']),       // Medical Insurance
+  parseAmt(cleanRow['simextrausage']),          // Sim Extra Usage
+  parseAmt(cleanRow['workmancompinsurance'] || cleanRow['workmancompins']), // Workman Comp Insurance
+  parseAmt(cleanRow['comfortzonerewards']),     // Comfort Zone Rewards
+  String(cleanRow['paidby'] || 'Cash'),         // Paid By
+  city
+]);
     }
 
     if (ridersData.length > 0) {
