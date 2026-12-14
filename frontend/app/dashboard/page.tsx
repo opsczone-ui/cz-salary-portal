@@ -53,10 +53,20 @@ export default function Dashboard() {
 
       <div className="p-8 max-w-6xl mx-auto">
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white shadow-xl mb-8">
-          <h1 className="text-3xl font-extrabold mb-1">
-  Welcome, {user.name}! 
-  <span className="text-xl font-bold ml-4 text-yellow-300">(OWNER: M D SHAKEEL)</span>
-</h1>
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white shadow-xl mb-8 flex justify-between items-center">
+  <div>
+    <h1 className="text-3xl font-extrabold mb-1">
+      Welcome, {user.name}!
+    </h1>
+    <p className="text-blue-100">Manage your salary portal here.</p>
+  </div>
+  <div className="text-right hidden md:block">
+    <p className="text-xs text-yellow-300 font-semibold uppercase tracking-widest">System Owner</p>
+    <span className="text-lg font-extrabold text-white tracking-wide">
+      M D SHAKEEL
+    </span>
+  </div>
+</div>
 <p className="text-blue-100">Manage your salary portal here.</p>        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

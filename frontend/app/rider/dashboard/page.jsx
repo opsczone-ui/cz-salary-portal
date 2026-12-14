@@ -7,7 +7,8 @@ export default function RiderDashboard() {
   const [rider, setRider] = useState(null);
   const [payslips, setPayslips] = useState([]);
   const [loading, setLoading] = useState(true);
-
+  const [searchMonth, setSearchMonth] = useState('');
+  const [selectedMonth, setSelectedMonth] = useState('');
   // Logout function
   const handleLogout = () => {
     localStorage.clear();
@@ -109,14 +110,40 @@ export default function RiderDashboard() {
             <p className="text-yellow-100 text-sm mt-2">Keep up the great work! 🎉</p>
           </div>
         )}
+              {/* Search Box + Dropdown */}
+        <div className="flex gap-4 mb-6">
+          <input
+            type="text"
+            placeholder="Search by Month (e.g. Aug-26)"
+            value={searchMonth}
+            onChange={(e) => setSearchMonth(e.target.value)}
+            className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
+          />
+          <select
+            value={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
+            className="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
+          >
+            <option value="">All Months</option>
+            {[...new Set(payslips.map(p => p.month_label))].map(month => (
+              <option key={month} value={month}>{month}</option>
+            ))}
+          </select>
+        </div>
 
+        <h2 className="text-xl font-bold text-gray-900 mb-4">Your Payslips</h2>
         <h2 className="text-xl font-bold text-gray-900 mb-4">Your Payslips</h2>
         
         {payslips.length === 0 ? (
           <p className="text-gray-600 font-semibold">Abhi koi payslip available nahi hai.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {payslips.map((p) => (
+            {payslips
+  .filter(p => 
+    (selectedMonth ? p.month_label === selectedMonth : true) &&
+    (searchMonth ? p.month_label.toLowerCase().includes(searchMonth.toLowerCase()) : true)
+  )
+  .map((p) => (
               <div key={p.id} className="bg-white p-5 rounded-xl shadow border border-gray-200 flex justify-between items-center">
                 <div>
                   <h3 className="font-bold text-lg text-gray-900">{p.month_label}</h3>
