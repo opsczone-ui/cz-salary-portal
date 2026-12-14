@@ -142,7 +142,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   parseAmt(cleanRow['riderpositiveadjustment']),// Adjustment Payment
   parseAmt(cleanRow['salik']),                  // Salik
   parseAmt(cleanRow['coddeficit']),             // COD Deficit
-  parseAmt(cleanRow['hurrierriderwalletpayment']), // Wallet Paid
+  parseAmt(cleanRow['walletpaiddistanceincentive']), // Wallet Paid Distance & Incentive
   parseAmt(cleanRow['inventorydeduction']),     // Inventory Deduction
   parseAmt(cleanRow['inventoryclaimreturn']),   // Inventory Claim Return
   parseAmt(cleanRow['clawbackdeduction']),      // Clawback Deduction
