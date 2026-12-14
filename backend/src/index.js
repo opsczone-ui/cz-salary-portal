@@ -63,12 +63,33 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       const riderName = cleanRow['ridername'] || 'Unknown Rider';
       const city = cleanRow['city'] || 'Dubai';
 
-      let monthLabel = 'Unknown Month';
+            let monthLabel = 'Unknown Month';
+      
+      // Pehle check karein ke month aur year alag columns hain
       if (cleanRow['month'] && cleanRow['year']) {
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        monthLabel = `${months[Number(cleanRow['month']) - 1]}-${String(cleanRow['year']).slice(-2)}`;
-      } else if (cleanRow['monthyear']) {
+        const monthIndex = Number(cleanRow['month']) - 1;
+        if (monthIndex >= 0 && monthIndex < 12) {
+          monthLabel = `${months[monthIndex]}-${String(cleanRow['year']).slice(-2)}`;
+        }
+      } 
+      // Agar month/ year ek hi column mein hai (jaise Month/Year)
+      else if (cleanRow['monthyear']) {
         monthLabel = cleanRow['monthyear'];
+      }
+      // Agar month column ka naam kuch aur hai (jaise 'monthnumber' ya 'salarymonth')
+      else {
+        const possibleMonthKeys = ['month', 'monthyear', 'month_year', 'monthname', 'salarymonth', 'monthnumber'];
+        for (let key of possibleMonthKeys) {
+          if (cleanRow[key] && cleanRow['year']) {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const monthIndex = Number(cleanRow[key]) - 1;
+            if (monthIndex >= 0 && monthIndex < 12) {
+              monthLabel = `${months[monthIndex]}-${String(cleanRow['year']).slice(-2)}`;
+              break;
+            }
+          }
+        }
       }
 
       const parseAmt = (val) => {
