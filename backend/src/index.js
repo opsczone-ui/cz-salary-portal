@@ -63,7 +63,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       const riderName = cleanRow['ridername'] || 'Unknown Rider';
       const city = cleanRow['city'] || 'Dubai';
 
-            let monthLabel = 'Unknown Month';
+          let monthLabel = 'Unknown Month';
       
       // Pehle check karein ke month aur year alag columns hain
       if (cleanRow['month'] && cleanRow['year']) {
@@ -77,18 +77,38 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       else if (cleanRow['monthyear']) {
         monthLabel = cleanRow['monthyear'];
       }
-      // Agar month column ka naam kuch aur hai (jaise 'monthnumber' ya 'salarymonth')
+      // Agar month column ka naam kuch aur hai
       else {
-        const possibleMonthKeys = ['month', 'monthyear', 'month_year', 'monthname', 'salarymonth', 'monthnumber'];
+        const possibleMonthKeys = ['month', 'monthyear', 'month_year', 'monthname', 'salarymonth', 'monthnumber', 'monthno'];
         for (let key of possibleMonthKeys) {
-          if (cleanRow[key] && cleanRow['year']) {
-            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            const monthIndex = Number(cleanRow[key]) - 1;
-            if (monthIndex >= 0 && monthIndex < 12) {
-              monthLabel = `${months[monthIndex]}-${String(cleanRow['year']).slice(-2)}`;
+          if (cleanRow[key]) {
+            if (cleanRow['year']) {
+              const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+              const monthIndex = Number(cleanRow[key]) - 1;
+              if (monthIndex >= 0 && monthIndex < 12) {
+                monthLabel = `${months[monthIndex]}-${String(cleanRow['year']).slice(-2)}`;
+                break;
+              }
+            }
+            if (isNaN(Number(cleanRow[key]))) {
+              monthLabel = cleanRow[key];
               break;
             }
           }
+        }
+      }
+      
+      // FALLBACK: Agar phir bhi Unknown Month hai, toh Year se "Month-YY" bana dein
+      if (monthLabel === 'Unknown Month') {
+        // Debug ke liye console.log lagayein
+        console.log("Row Keys:", Object.keys(cleanRow));
+        console.log("Month values:", cleanRow['month'], cleanRow['monthyear'], cleanRow['month_year'], cleanRow['monthnumber']);
+        
+        if (cleanRow['year']) {
+          // Year se month nikaalne ki koshish karein (current month = August)
+          monthLabel = `Aug-${String(cleanRow['year']).slice(-2)}`;
+        } else {
+          monthLabel = 'Aug-26'; // Default fallback
         }
       }
 
