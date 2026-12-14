@@ -56,6 +56,9 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       for (let key in row) {
         cleanRow[key.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()] = row[key];
       }
+      // Debug ke liye: saare keys aur Wallet Paid ki value check karein
+      console.log("All Keys:", Object.keys(cleanRow));
+      console.log("Wallet Paid Value:", cleanRow['walletpaiddistanceincentive']);
       
       const riderId = String(cleanRow['riderid'] || cleanRow['empid'] || '').trim();
       if (!riderId) continue; 
@@ -119,15 +122,20 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         return str.includes('#VALUE') || isNaN(parseFloat(str)) ? 0 : parseFloat(str);
       };
 
+      // Total Deductions automatic calculate karein (Gross - Net)
+      const grossSalary = parseAmt(cleanRow['netriderpayment']);
+      const netSalary = parseAmt(cleanRow['finalriderpayout']);
+      const totalDeductions = grossSalary - netSalary;
+
       ridersData.push([riderId, riderName, 'Bike Rider', city]);
       
       payslipsData.push([
-  riderId, 
-  monthLabel, 
-  parseAmt(cleanRow['netriderpayment']),        // Gross Salary
-  parseAmt(cleanRow['totaldeductions']),        // Total Deductions
-  parseAmt(cleanRow['finalriderpayout']),       // Net Salary
-  parseAmt(cleanRow['totalcompleteddeliveries']), // Completed Deliveries
+        riderId, 
+        monthLabel, 
+        grossSalary,          // Gross Salary
+        totalDeductions,      // Total Deductions (Auto-calculated)
+        netSalary,            // Net Salary
+        parseAmt(cleanRow['totalcompleteddeliveries']), // Completed Deliveries
   
   // Income Side
   parseAmt(cleanRow['pickupscount']),           // Pickups Count
