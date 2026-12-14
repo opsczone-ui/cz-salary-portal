@@ -132,7 +132,7 @@ export default function RiderDashboard() {
         </div>
 
         <h2 className="text-xl font-bold text-gray-900 mb-4">Your Payslips</h2>
-        <h2 className="text-xl font-bold text-gray-900 mb-4">Your Payslips</h2>
+        
         
         {payslips.length === 0 ? (
           <p className="text-gray-600 font-semibold">Abhi koi payslip available nahi hai.</p>
