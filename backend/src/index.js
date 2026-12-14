@@ -408,10 +408,10 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     doc.fillColor('white').font('Helvetica-Bold').fontSize(9).text('GROSS SALARY', 30, y + 8, { width: 200 });
     doc.text(`AED ${formatAmt(p.gross_salary)}`, 230, y + 8, { width: 60, align: 'right' });
 
-    // Total Deductions (Red Box)
+        // Total Deductions (Red Box) - Auto Calculated
     doc.rect(300, y, 265, 25).fill(red);
-    doc.text('TOTAL DEDUCTIONS', 300, y + 8, { width: 200 });
-    doc.text(`AED ${formatAmt(p.total_deductions)}`, 505, y + 8, { width: 60, align: 'right' });
+    doc.fillColor('white').font('Helvetica-Bold').fontSize(9).text('TOTAL DEDUCTIONS', 300, y + 8, { width: 200 });
+    doc.text(`AED ${formatAmt(p.gross_salary - p.net_salary_payable)}`, 505, y + 8, { width: 60, align: 'right' });
 
     y += 45;
 
