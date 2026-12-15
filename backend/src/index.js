@@ -168,7 +168,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   parseAmt(cleanRow['previousadvance']),        // Previous Advance
   parseAmt(cleanRow['lateloginnoshowpenalty']), // COD Penalty
   parseAmt(cleanRow['lessorderpenalty']),       // Less Order Penalty
-  parseAmt(cleanRow['performancepenalty']),     // Performance Penalty
+  parseAmt(cleanRow['lateloginnoshowpenalty']), // Late Login + No Show Penalty
   parseAmt(cleanRow['medicalinsurance']),       // Medical Insurance
   parseAmt(cleanRow['simextrausage']),          // Sim Extra Usage
   parseAmt(cleanRow['workmancompinsurance']),   // Workman Comp Insurance
@@ -202,7 +202,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
     rider_incentive, unpaid_incentive, special_projects, adjustment_payment, salik,
     cod_deficit, wallet_paid_distance, inventory_deduction, inventory_claim_return, clawback_deduction, hold_salary,
     last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
-    old_loan_recovery, new_loan_recovery, operating_permits, advances, cod_penalty, less_order_penalty, performance_penalty, 
+    old_loan_recovery, new_loan_recovery, operating_permits, advances, cod_penalty, less_order_penalty, late_login_penalty,  
     medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards, paid_by, working_city
   ) 
   VALUES ${chunk.map((_, j) => {
@@ -393,7 +393,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     drawRow('Special Projects', p.special_projects, 'Advances', p.advances);
     drawRow('Adjustment Payment', p.adjustment_payment, 'COD Penalty', p.cod_penalty);
     drawRow('Salik', p.salik, 'Less Order Penalty', p.less_order_penalty);
-    drawRow('Inventory Deduction', p.inventory_deduction, 'Performance Penalty', p.performance_penalty);
+    drawRow('Inventory Deduction', p.inventory_deduction, 'Late Login + No Show Penalty', p.late_login_penalty);
     drawRow('Inventory Claim Return', p.inventory_claim_return, 'Medical Insurance', p.medical_insurance);
     drawRow('COD Deficit', p.cod_deficit, 'Sim Extra Usage', p.sim_extra_usage);
     drawRow('Wallet Paid Distance & Incentive', p.wallet_paid_distance, 'Workman Comp Insurance', p.workman_comp_insurance);
