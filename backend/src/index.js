@@ -391,7 +391,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     drawRow('Rider Incentive', p.rider_incentive, 'New Loan Recovery', p.new_loan_recovery);
     drawRow('Unpaid Incentive', p.unpaid_incentive, 'Operating Permits', p.operating_permits);
     drawRow('Special Projects', p.special_projects, 'Advances', p.advances);
-    drawRow('Adjustment Payment', p.adjustment_payment, 'COD Penalty', p.cod_penalty);
+    drawRow('Adjustment', p.adjustment_payment, 'COD Penalty', p.cod_penalty);
     drawRow('Salik', p.salik, 'Less Order Penalty', p.less_order_penalty);
     drawRow('Inventory Deduction', p.inventory_deduction, 'Late Login + No Show Penalty', p.late_login_penalty);
     drawRow('Inventory Claim Return', p.inventory_claim_return, 'Medical Insurance', p.medical_insurance);
