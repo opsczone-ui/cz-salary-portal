@@ -58,7 +58,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       }
       // Debug ke liye: saare keys aur Wallet Paid ki value check karein
       console.log("All Keys:", Object.keys(cleanRow));
-      console.log("Wallet Paid Value:", cleanRow['walletpaiddistanceincentive']);
+      console.log("Wallet Paid Value:", cleanRow['walletpaiddistanceinctive'] || cleanRow['walletpaiddistanceincentive']);
       
       const riderId = String(cleanRow['riderid'] || cleanRow['empid'] || '').trim();
       if (!riderId) continue; 
@@ -150,7 +150,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   parseAmt(cleanRow['adjustment']), // Adjustment (sahi key)
   parseAmt(cleanRow['salik']),                  // Salik
   parseAmt(cleanRow['coddeficit']),             // COD Deficit
-  parseAmt(cleanRow['walletpaiddistanceinctive']), // Wallet Paid Distance & Incentive
+  parseAmt(cleanRow['walletpaiddistanceinctive'] || cleanRow['walletpaiddistanceincentive']), // Wallet Paid
   parseAmt(cleanRow['inventorydeduction']),     // Inventory Deduction
   parseAmt(cleanRow['inventoryclaimreturn']),   // Inventory Claim Return
   parseAmt(cleanRow['clawbackdeduction']),      // Clawback Deduction
