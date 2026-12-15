@@ -56,9 +56,11 @@ export default function Dashboard() {
           <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white shadow-xl mb-8 flex justify-between items-center">
   <div>
     <h1 className="text-3xl font-extrabold mb-1">
-      Welcome, {user.name}!
+      Welcome, CZ Salary Portal
     </h1>
-    <p className="text-blue-100">Manage your salary portal here.</p>
+    <p className="text-blue-100">
+      {user.name} ({user.email})
+    </p>
   </div>
   <div className="text-right hidden md:block">
     <p className="text-xs text-yellow-300 font-semibold uppercase tracking-widest">System Owner</p>
