@@ -199,7 +199,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   INSERT INTO payslips (
     rider_id, month_label, gross_salary, total_deductions, net_salary_payable, completed_deliveries,
     pickups_count, dropoffs_count, pickup_cost, dropoff_cost, return_order, distance_amount, 
-    rider_incentive, unpaid_incentive, special_projects, adjustment_payment, salik,
+    rider_incentive, unpaid_incentive, special_projects, adjustment, salik,
     cod_deficit, wallet_paid_distance, inventory_deduction, inventory_claim_return, clawback_deduction, hold_salary,
     last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
     old_loan_recovery, new_loan_recovery, operating_permits, advances, cod_penalty, less_order_penalty, late_login_penalty,  
