@@ -166,7 +166,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   parseAmt(cleanRow['oldloanrecovery']),        // Old Loan Recovery
   parseAmt(cleanRow['newloanrecovery']),        // New Loan Recovery
   parseAmt(cleanRow['operatingpermitsfoodrtauac']), // Operating Permits
-  parseAmt(cleanRow['previousadvance']),        // Previous Advance
+  parseAmt(cleanRow['previousadvance']), // Previous Advance
   parseAmt(cleanRow['lateloginnoshowpenalty']), // COD Penalty
   parseAmt(cleanRow['lessorderpenalty']),       // Less Order Penalty
   parseAmt(cleanRow['lateloginnoshowpenalty']), // Late Login + No Show Penalty
@@ -391,7 +391,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     drawRow('Distance Amount', p.distance_amount, 'Old Loan Recovery', p.old_loan_recovery);
     drawRow('Rider Incentive', p.rider_incentive, 'New Loan Recovery', p.new_loan_recovery);
     drawRow('Unpaid Incentive', p.unpaid_incentive, 'Operating Permits', p.operating_permits);
-    drawRow('Special Projects', p.special_projects, 'Advances', p.advances);
+    drawRow('Special Projects', p.special_projects, 'Previous Advance', p.advances);
     drawRow('Adjustment', p.adjustment_payment, 'COD Penalty', p.cod_penalty);
     drawRow('Rider Positive Adjustment', p.rider_positive_adjustment, '', '');  // <-- Yeh nayi line
     drawRow('Salik', p.salik, 'Less Order Penalty', p.less_order_penalty);
