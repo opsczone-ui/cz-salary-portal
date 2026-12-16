@@ -147,7 +147,8 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   parseAmt(cleanRow['riderincentive']),         // Rider Incentive
   parseAmt(cleanRow['unpaidincentive']),        // Unpaid Incentive
   parseAmt(cleanRow['riderspecialprojectpayment']), // Special Projects
-  parseAmt(cleanRow['adjustment'] || cleanRow['riderpositiveadjustment'] || cleanRow['ridernegativeadjustment']), // Adjustment
+  parseAmt(cleanRow['adjustment']),                // Adjustment
+  parseAmt(cleanRow['riderpositiveadjustment']),   // Rider Positive Adjustment
   parseAmt(cleanRow['salik']),                  // Salik
   parseAmt(cleanRow['coddeficit']),             // COD Deficit
   parseAmt(cleanRow['walletpaiddistanceinctive'] || cleanRow['walletpaiddistanceincentive']), // Wallet Paid
@@ -199,16 +200,16 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   INSERT INTO payslips (
     rider_id, month_label, gross_salary, total_deductions, net_salary_payable, completed_deliveries,
     pickups_count, dropoffs_count, pickup_cost, dropoff_cost, return_order, distance_amount, 
-    rider_incentive, unpaid_incentive, special_projects, adjustment, salik,
+    rider_incentive, unpaid_incentive, special_projects, adjustment, rider_positive_adjustment, salik,
     cod_deficit, wallet_paid_distance, inventory_deduction, inventory_claim_return, clawback_deduction, hold_salary,
     last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
     old_loan_recovery, new_loan_recovery, operating_permits, advances, cod_penalty, less_order_penalty, late_login_penalty,  
     medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards, paid_by, working_city
   ) 
   VALUES ${chunk.map((_, j) => {
-    const offset = j * 41;
-    return `(${Array.from({length: 41}, (_, i) => `$${offset + i + 1}`).join(',')})`;
-  }).join(',')}
+  const offset = j * 42; // Total 42 columns
+  return `(${Array.from({length: 42}, (_, i) => `$${offset + i + 1}`).join(',')})`;
+}).join(',')}
   ON CONFLICT DO NOTHING
 `;
         await pool.query(payslipQuery, chunk.flat());
@@ -392,6 +393,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     drawRow('Unpaid Incentive', p.unpaid_incentive, 'Operating Permits', p.operating_permits);
     drawRow('Special Projects', p.special_projects, 'Advances', p.advances);
     drawRow('Adjustment', p.adjustment_payment, 'COD Penalty', p.cod_penalty);
+    drawRow('Rider Positive Adjustment', p.rider_positive_adjustment, '', '');  // <-- Yeh nayi line
     drawRow('Salik', p.salik, 'Less Order Penalty', p.less_order_penalty);
     drawRow('Inventory Deduction', p.inventory_deduction, 'Late Login + No Show Penalty', p.late_login_penalty);
     drawRow('Inventory Claim Return', p.inventory_claim_return, 'Medical Insurance', p.medical_insurance);
