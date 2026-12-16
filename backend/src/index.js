@@ -147,8 +147,8 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   parseAmt(cleanRow['riderincentive']),         // Rider Incentive
   parseAmt(cleanRow['unpaidincentive']),        // Unpaid Incentive
   parseAmt(cleanRow['riderspecialprojectpayment']), // Special Projects
-  parseAmt(cleanRow['adjustment']),                // Adjustment
-  parseAmt(cleanRow['riderpositiveadjustment']),   // Rider Positive Adjustment
+  parseAmt(cleanRow['adjustment ']), // Adjustment (space ke saath)
+  parseAmt(cleanRow['riderpositiveadjustment']), // Rider Positive Adjustment
   parseAmt(cleanRow['salik']),                  // Salik
   parseAmt(cleanRow['coddeficit']),             // COD Deficit
   parseAmt(cleanRow['walletpaiddistanceinctive'] || cleanRow['walletpaiddistanceincentive']), // Wallet Paid
