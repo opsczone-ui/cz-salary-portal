@@ -105,6 +105,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       if (monthLabel === 'Unknown Month') {
         // Debug ke liye console.log lagayein
         console.log("Row Keys:", Object.keys(cleanRow));
+        console.log("Adjustment Keys:", Object.keys(cleanRow).filter(k => k.includes('adjust')));
         console.log("Month values:", cleanRow['month'], cleanRow['monthyear'], cleanRow['month_year'], cleanRow['monthnumber']);
         
         if (cleanRow['year']) {
@@ -152,7 +153,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       parseAmt(cleanRow['inventorydeduction']),        // 12
       parseAmt(cleanRow['inventoryclaimreturn']),      // 13
       parseAmt(cleanRow['coddeficit']),                // 14
-      parseAmt(cleanRow['walletpaiddistanceinctive']), // 15
+      parseAmt(cleanRow['walletpaiddistanceincentive']), // Wallet Paid (sahi spelling)
       parseAmt(cleanRow['clawbackdeduction']),         // 16
       parseAmt(cleanRow['holdsalary']),                // 17
       parseAmt(cleanRow['adjustment']),                // 18
