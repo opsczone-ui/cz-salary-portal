@@ -137,25 +137,25 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         netSalary,            // Net Salary
         parseAmt(cleanRow['totalcompleteddeliveries']), // Completed Deliveries
   
-              // Income Side
-      parseAmt(cleanRow['pickupscount']),              // Pickups Count
-      parseAmt(cleanRow['dropoffscount']),             // Dropoffs Count
-      parseAmt(cleanRow['riderpickuppayment']),        // Rider Pickup Payment
-      parseAmt(cleanRow['riderdropoffpayment']),       // Rider Dropoff Payment
-      parseAmt(cleanRow['riderreturntripspayment']),   // Rider Return Trips Payment
-      parseAmt(cleanRow['riderdistancepayment']),      // Rider Distance Payment
-      parseAmt(cleanRow['riderincentive']),            // Rider Incentive
-      parseAmt(cleanRow['unpaidincentive']),           // Unpaid Incentive
-      parseAmt(cleanRow['riderspecialprojectpayment']),// Rider Special Project Payment
-      parseAmt(cleanRow['riderpositiveadjustment']),   // Rider Positive Adjustment
-      parseAmt(cleanRow['salik']),                     // Salik
-      parseAmt(cleanRow['inventorydeduction']),        // Inventory Deduction
-      parseAmt(cleanRow['inventoryclaimreturn']),      // Inventory Claim Return
-      parseAmt(cleanRow['coddeficit']),                // COD Deficit
-      parseAmt(cleanRow['walletpaiddistanceinctive'] || cleanRow['walletpaiddistanceincentive']), // Wallet Paid Distance & Incentive
-      parseAmt(cleanRow['clawbackdeduction']),         // Clawback Deduction
-      parseAmt(cleanRow['holdsalary']),                // Hold Salary
-      parseAmt(cleanRow['adjustment'] || cleanRow['adjustment ']), // Adjustment
+                    // Income Side
+      parseAmt(cleanRow['pickupscount']),              // 1
+      parseAmt(cleanRow['dropoffscount']),             // 2
+      parseAmt(cleanRow['riderpickuppayment']),        // 3
+      parseAmt(cleanRow['riderdropoffpayment']),       // 4
+      parseAmt(cleanRow['riderreturntripspayment']),   // 5
+      parseAmt(cleanRow['riderdistancepayment']),      // 6
+      parseAmt(cleanRow['riderincentive']),            // 7
+      parseAmt(cleanRow['unpaidincentive']),           // 8
+      parseAmt(cleanRow['riderspecialprojectpayment']),// 9
+      parseAmt(cleanRow['riderpositiveadjustment']),   // 10
+      parseAmt(cleanRow['salik']),                     // 11
+      parseAmt(cleanRow['inventorydeduction']),        // 12
+      parseAmt(cleanRow['inventoryclaimreturn']),      // 13
+      parseAmt(cleanRow['coddeficit']),                // 14
+      parseAmt(cleanRow['walletpaiddistanceinctive']), // 15
+      parseAmt(cleanRow['clawbackdeduction']),         // 16
+      parseAmt(cleanRow['holdsalary']),                // 17
+      parseAmt(cleanRow['adjustment']),                // 18
   
               // Deductions Side
       parseAmt(cleanRow['lastmonthnegativesalary']),   // Last Month Negative Salary
@@ -200,10 +200,10 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         const payslipQuery = `
   INSERT INTO payslips (
   rider_id, month_label, gross_salary, total_deductions, net_salary_payable, completed_deliveries,
-  pickups_count, dropoffs_count, pickup_cost, dropoff_cost, return_order, distance_amount, 
-      rider_incentive, unpaid_incentive, special_projects, rider_positive_adjustment, salik,
-    cod_deficit, wallet_paid_distance, inventory_deduction, inventory_claim_return, clawback_deduction, hold_salary,
-    adjustment,
+      pickups_count, dropoffs_count, pickup_cost, dropoff_cost, return_order, distance_amount,
+    rider_incentive, unpaid_incentive, special_projects, rider_positive_adjustment, salik,
+    inventory_deduction, inventory_claim_return, cod_deficit, wallet_paid_distance, 
+    clawback_deduction, hold_salary, adjustment,
       last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
     new_loan_recovery, old_loan_recovery, operating_permits, advances, balance, cod_penalty, less_order_penalty, late_login_penalty,  
     medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards, paid_by, working_city
