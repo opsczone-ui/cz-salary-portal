@@ -204,7 +204,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       pickups_count, dropoffs_count, pickup_cost, dropoff_cost, return_order, distance_amount,
     rider_incentive, unpaid_incentive, special_projects, adjustment, rider_positive_adjustment, salik,
     inventory_deduction, inventory_claim_return, cod_deficit, wallet_paid_distance, 
-    clawback_deduction, hold_salary, adjustment,
+    clawback_deduction, hold_salary,
       last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
     new_loan_recovery, old_loan_recovery, operating_permits, advances, balance, cod_penalty, less_order_penalty, late_login_penalty,  
     medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards, paid_by, working_city
