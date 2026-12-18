@@ -107,7 +107,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         console.log("Row Keys:", Object.keys(cleanRow));
         console.log("Adjustment Keys:", Object.keys(cleanRow).filter(k => k.includes('adjust')));
         console.log("Month values:", cleanRow['month'], cleanRow['monthyear'], cleanRow['month_year'], cleanRow['monthnumber']);
-        
+        console.log("Adjustment/PaidBy Keys:", Object.keys(cleanRow).filter(k => k.includes('adjust') || k.includes('paid')));
         if (cleanRow['year']) {
           // Year se month nikaalne ki koshish karein (current month = August)
           monthLabel = `Aug-${String(cleanRow['year']).slice(-2)}`;
