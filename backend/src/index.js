@@ -176,7 +176,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       parseAmt(cleanRow['simextrausage']),              // Sim Extra Usage
       parseAmt(cleanRow['workmancompinsurance']),       // Workman Compensation Insurance
       parseAmt(cleanRow['comfortzonerewards']),         // Comfort Zone Rewards
-      String(cleanRow['paidbyc3cash'] || 'Cash'), // Paid By C3/Cash
+            String(cleanRow['paidbyc3cash'] || cleanRow['paidby'] || 'Cash'), // Paid By C3/Cash
   city
 ]);
     }
@@ -202,7 +202,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   INSERT INTO payslips (
   rider_id, month_label, gross_salary, total_deductions, net_salary_payable, completed_deliveries,
       pickups_count, dropoffs_count, pickup_cost, dropoff_cost, return_order, distance_amount,
-    rider_incentive, unpaid_incentive, special_projects, rider_positive_adjustment, salik,
+    rider_incentive, unpaid_incentive, special_projects, adjustment, rider_positive_adjustment, salik,
     inventory_deduction, inventory_claim_return, cod_deficit, wallet_paid_distance, 
     clawback_deduction, hold_salary, adjustment,
       last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
