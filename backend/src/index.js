@@ -138,25 +138,25 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
         netSalary,            // Net Salary
         parseAmt(cleanRow['totalcompleteddeliveries']), // Completed Deliveries
   
-                    // Income Side
-      parseAmt(cleanRow['pickupscount']),              // 1
-      parseAmt(cleanRow['dropoffscount']),             // 2
-      parseAmt(cleanRow['riderpickuppayment']),        // 3
-      parseAmt(cleanRow['riderdropoffpayment']),       // 4
-      parseAmt(cleanRow['riderreturntripspayment']),   // 5
-      parseAmt(cleanRow['riderdistancepayment']),      // 6
-      parseAmt(cleanRow['riderincentive']),            // 7
-      parseAmt(cleanRow['unpaidincentive']),           // 8
-      parseAmt(cleanRow['riderspecialprojectpayment']),// 9
-      parseAmt(cleanRow['riderpositiveadjustment']),   // 10
-      parseAmt(cleanRow['salik']),                     // 11
-      parseAmt(cleanRow['inventorydeduction']),        // 12
-      parseAmt(cleanRow['inventoryclaimreturn']),      // 13
-      parseAmt(cleanRow['coddeficit']),                // 14
-      parseAmt(cleanRow['walletpaiddistanceincentive']), // Wallet Paid (sahi spelling)
-      parseAmt(cleanRow['clawbackdeduction']),         // 16
-      parseAmt(cleanRow['holdsalary']),                // 17
-      parseAmt(cleanRow['rideradjustment'] || cleanRow['riderpositiveadjustment'] || cleanRow['ridernegativeadjustment']), // Rider Adjustment
+                    // Income Side (12 columns)
+parseAmt(cleanRow['pickupscount']),              // 1
+parseAmt(cleanRow['dropoffscount']),             // 2
+parseAmt(cleanRow['riderpickuppayment']),        // 3
+parseAmt(cleanRow['riderdropoffpayment']),       // 4
+parseAmt(cleanRow['riderreturntripspayment']),   // 5
+parseAmt(cleanRow['riderdistancepayment']),      // 6
+parseAmt(cleanRow['riderincentive']),            // 7
+parseAmt(cleanRow['unpaidincentive']),           // 8
+parseAmt(cleanRow['riderspecialprojectpayment']),// 9
+parseAmt(cleanRow['rideradjustment'] || cleanRow['adjustment']), // 10 ← Rider Adjustment
+parseAmt(cleanRow['riderpositiveadjustment']),   // 11
+parseAmt(cleanRow['salik']),                     // 12
+parseAmt(cleanRow['inventorydeduction']),        // 13
+parseAmt(cleanRow['inventoryclaimreturn']),      // 14
+parseAmt(cleanRow['coddeficit']),                // 15
+parseAmt(cleanRow['walletpaiddistanceincentive']), // 16
+parseAmt(cleanRow['clawbackdeduction']),         // 17
+parseAmt(cleanRow['holdsalary']),                // 18
   
               // Deductions Side
       parseAmt(cleanRow['lastmonthnegativesalary']),   // Last Month Negative Salary
@@ -176,9 +176,9 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       parseAmt(cleanRow['simextrausage']),              // Sim Extra Usage
       parseAmt(cleanRow['workmancompinsurance']),       // Workman Compensation Insurance
       parseAmt(cleanRow['comfortzonerewards']),         // Comfort Zone Rewards
-      String(cleanRow['paidbyc3cash'] || cleanRow['paidby'] || 'Cash'), // Paid By C3/Cash
-  city
-]);
+            String(cleanRow['paidbyc3cash'] || cleanRow['paidby'] || 'Cash'), // Paid By
+      city
+    ]);
     }
 
     // Bulk Insert Riders
@@ -202,12 +202,9 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   INSERT INTO payslips (
   rider_id, month_label, gross_salary, total_deductions, net_salary_payable, completed_deliveries,
       pickups_count, dropoffs_count, pickup_cost, dropoff_cost, return_order, distance_amount,
-    rider_incentive, unpaid_incentive, special_projects, adjustment, rider_positive_adjustment, salik,
-    inventory_deduction, inventory_claim_return, cod_deficit, wallet_paid_distance, 
-    clawback_deduction, hold_salary,
-      last_month_negative_salary, vehicle_fine, vehicle_salik, vehicle_maintenance, previous_month_fine, 
-    new_loan_recovery, old_loan_recovery, operating_permits, advances, balance, cod_penalty, less_order_penalty, late_login_penalty,  
-    medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards, paid_by, working_city
+rider_incentive, unpaid_incentive, special_projects, adjustment, rider_positive_adjustment, salik,
+inventory_deduction, inventory_claim_return, cod_deficit, wallet_paid_distance,
+clawback_deduction, hold_salary,
 )
 VALUES ${chunk.map((_, j) => {
   const offset = j * 43; // 43 columns
