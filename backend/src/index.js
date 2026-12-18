@@ -156,7 +156,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       parseAmt(cleanRow['walletpaiddistanceincentive']), // Wallet Paid (sahi spelling)
       parseAmt(cleanRow['clawbackdeduction']),         // 16
       parseAmt(cleanRow['holdsalary']),                // 17
-      parseAmt(cleanRow['adjustment']),                // 18
+      parseAmt(cleanRow['rideradjustment']), // Rider Adjustment
   
               // Deductions Side
       parseAmt(cleanRow['lastmonthnegativesalary']),   // Last Month Negative Salary
@@ -176,7 +176,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       parseAmt(cleanRow['simextrausage']),              // Sim Extra Usage
       parseAmt(cleanRow['workmancompinsurance']),       // Workman Compensation Insurance
       parseAmt(cleanRow['comfortzonerewards']),         // Comfort Zone Rewards
-      String(cleanRow['paidbyc3cash'] || cleanRow['paidby'] || 'Cash'), // Paid By C3/Cash
+      String(cleanRow['paidbyc3cash'] || 'Cash'), // Paid By C3/Cash
   city
 ]);
     }
@@ -404,7 +404,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     drawRow('Wallet Paid Distance & Incentive', p.wallet_paid_distance, 'Sim Extra Usage', p.sim_extra_usage);
     drawRow('Clawback Deduction', p.clawback_deduction, 'Workman Compensation Insurance', p.workman_comp_insurance);
     drawRow('Hold Salary', p.hold_salary, 'Comfort Zone Rewards', p.comfort_zone_rewards);
-    drawRow('Adjustment', p.adjustment_payment, 'Paid By C3/Cash', p.paid_by);
+    drawRow('Rider Adjustment', p.adjustment_payment, 'COD Penalty', p.cod_penalty);
 
     y += 10;
 
