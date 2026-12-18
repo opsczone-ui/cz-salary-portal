@@ -176,7 +176,7 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       parseAmt(cleanRow['simextrausage']),              // Sim Extra Usage
       parseAmt(cleanRow['workmancompinsurance']),       // Workman Compensation Insurance
       parseAmt(cleanRow['comfortzonerewards']),         // Comfort Zone Rewards
-            String(cleanRow['paidbyc3cash'] || cleanRow['paidby'] || 'Cash'), // Paid By C3/Cash
+      String(cleanRow['paidbyc3cash'] || cleanRow['paidby'] || 'Cash'), // Paid By C3/Cash
   city
 ]);
     }
