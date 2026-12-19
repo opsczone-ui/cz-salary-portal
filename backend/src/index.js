@@ -365,17 +365,20 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     doc.moveTo(30, detailsY + 45).lineTo(565, detailsY + 45).stroke('#e5e7eb');
 
         // --- TABLE HEADERS ---
-    const tableY = 180;
-    
-    // Income Header (Green)
-    doc.rect(30, tableY, 260, 25).fill(green);
-    doc.fillColor('white').fontSize(10).font('Helvetica-Bold').text('INCOME', 30, tableY + 8, { align: 'center', width: 260 });
-    
-    // Deductions Header (Red)
-    doc.rect(300, tableY, 265, 25).fill(red);
-    doc.fillColor('white').fontSize(10).font('Helvetica-Bold').text('DEDUCTIONS', 300, tableY + 8, { align: 'center', width: 265 });
+const tableY = 180;
 
-    const drawRow = (leftText, leftValue, rightText, rightValue) => {
+// Income Header (Green)
+doc.rect(30, tableY, 260, 25).fill(green);
+doc.fillColor('white').fontSize(10).font('Helvetica-Bold').text('INCOME', 30, tableY + 8, { align: 'center', width: 260 });
+
+// Deductions Header (Red)
+doc.rect(300, tableY, 265, 25).fill(red);
+doc.fillColor('white').fontSize(10).font('Helvetica-Bold').text('DEDUCTIONS', 300, tableY + 8, { align: 'center', width: 265 });
+
+let y = tableY + 35;
+doc.fillColor('black').fontSize(8).font('Helvetica');
+
+const drawRow = (leftText, leftValue, rightText, rightValue) => {
   doc.text(leftText, 30, y);
 
   const fmtLeft = typeof leftValue === 'string' && isNaN(Number(leftValue))
