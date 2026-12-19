@@ -375,20 +375,24 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     doc.rect(300, tableY, 265, 25).fill(red);
     doc.fillColor('white').fontSize(10).font('Helvetica-Bold').text('DEDUCTIONS', 300, tableY + 8, { align: 'center', width: 265 });
 
-    // --- TABLE ROWS ---
-    doc.fillColor('black').fontSize(8).font('Helvetica');
-    let y = tableY + 35;
-
     const drawRow = (leftText, leftValue, rightText, rightValue) => {
-      doc.text(leftText, 30, y);
-      doc.text(formatAmt(leftValue), 230, y, { width: 60, align: 'right' });
-      
-      if (rightText) {
-        doc.text(rightText, 300, y);
-        doc.text(formatAmt(rightValue), 505, y, { width: 60, align: 'right' });
-      }
-      y += 16; 
-    };
+  doc.text(leftText, 30, y);
+
+  const fmtLeft = typeof leftValue === 'string' && isNaN(Number(leftValue))
+    ? leftValue
+    : formatAmt(leftValue);
+  doc.text(fmtLeft, 230, y, { width: 60, align: 'right' });
+
+  if (rightText) {
+    doc.text(rightText, 300, y);
+
+    const fmtRight = typeof rightValue === 'string' && isNaN(Number(rightValue))
+      ? rightValue
+      : formatAmt(rightValue);
+    doc.text(fmtRight, 505, y, { width: 60, align: 'right' });
+  }
+  y += 16;
+};
 
       // Income Side
     drawRow('Pickups Count', p.pickups_count, 'Last Month Negative Salary', p.last_month_negative_salary);
@@ -408,7 +412,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     drawRow('Wallet Paid Distance & Incentive', p.wallet_paid_distance, 'Sim Extra Usage', p.sim_extra_usage);
     drawRow('Clawback Deduction', p.clawback_deduction, 'Workman Compensation Insurance', p.workman_comp_insurance);
     drawRow('Hold Salary', p.hold_salary, 'Comfort Zone Rewards', p.comfort_zone_rewards);
-    drawRow('Rider Adjustment', p.adjustment, 'Paid By C3/Cash', isNaN(Number(p.paid_by)) ? (p.paid_by || '') : parseFloat(p.paid_by).toFixed(2));
+    drawRow('Rider Adjustment', p.adjustment, 'Paid By C3/Cash', p.paid_by);
 
     y += 10;
 
