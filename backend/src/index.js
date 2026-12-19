@@ -408,7 +408,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     drawRow('Wallet Paid Distance & Incentive', p.wallet_paid_distance, 'Sim Extra Usage', p.sim_extra_usage);
     drawRow('Clawback Deduction', p.clawback_deduction, 'Workman Compensation Insurance', p.workman_comp_insurance);
     drawRow('Hold Salary', p.hold_salary, 'Comfort Zone Rewards', p.comfort_zone_rewards);
-    drawRow('Rider Adjustment', p.adjustment_payment, 'Paid By C3/Cash', p.paid_by);
+    drawRow('Rider Adjustment', p.adjustment, 'Paid By C3/Cash', p.paid_by);
 
     y += 10;
 
