@@ -440,7 +440,15 @@ const drawRow = (leftText, leftValue, rightText, rightValue) => {
     doc.fillColor('black').fontSize(9).font('Helvetica-Bold')
        .text(`Staff Sheet Status`, 35, y + 7);
     doc.font('Helvetica-Bold')
-       .text(p.staff_sheet_status || 'Active', 220, y + 7, { width: 65, align: 'right' });
+   .fillColor('black')
+   .text(p.staff_sheet_status || 'Active', 220, y + 7, { width: 65, align: 'right' });
+
+// Blue dark tick next to status
+doc.fillColor('#00008B') // Dark Blue
+   .fontSize(11)
+   .text('✓', 288, y + 6);
+
+doc.fillColor('black').fontSize(9); // reset color & size for next elements
 
     // 2) Pending/Balance Negative Salary (Grey Box - Deductions side / Right)
     doc.rect(300, y, 265, 22).fill('#d3d3d3');
