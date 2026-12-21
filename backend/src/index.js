@@ -489,7 +489,7 @@ if (statusText.toLowerCase() === 'active') {
     doc.fillColor('black').font('Helvetica-Bold').fontSize(8);
 
     // POC 1 (Dubai)
-    doc.text('M D SHAEEL, MIAN SAQIB', 30, y + 5, { width: 180, align: 'center' });
+    doc.text('M D SHAKEEL, MIAN SAQIB', 30, y + 5, { width: 180, align: 'center' });
     doc.text('DUBAI', 30, y + 15, { width: 180, align: 'center' });
 
     // POC 2 (SHJ, AJM, UAQ & RAK)
