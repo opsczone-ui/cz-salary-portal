@@ -277,10 +277,12 @@ app.get('/create-first-admin', async (req, res) => {
   } catch (err) { res.send('Error: ' + err.message); }
 });
 
-// 6. Rider Login (With Active Status Lock)
+// 6. Rider Login (With Active Status Lock + Debug)
 app.post('/api/rider/login', async (req, res) => {
   try {
-    const { rider_id, quiz_code } = req.body;
+    const rider_id = String(req.body.rider_id || '').trim();
+    const quiz_code = String(req.body.quiz_code || '').trim();
+
     const result = await pool.query('SELECT * FROM riders WHERE rider_id = $1', [rider_id]);
     
     if (result.rows.length === 0) {
@@ -301,6 +303,7 @@ app.post('/api/rider/login', async (req, res) => {
     );
 
     const status = statusResult.rows[0]?.staff_sheet_status || 'Inactive';
+    console.log('LOGIN STATUS CHECK:', rider_id, '-> status =', JSON.stringify(status));
 
     if (String(status).trim().toLowerCase() !== 'active') {
       return res.status(403).json({ 
