@@ -19,8 +19,6 @@ app.use(cors({
   credentials: true
 }));
 
-app.options('*', cors()); // 👈 Preflight requests ke liye zaroori
-
 app.use(express.json());
 const upload = multer({ storage: multer.memoryStorage() });
 
