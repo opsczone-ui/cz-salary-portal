@@ -439,16 +439,26 @@ const drawRow = (leftText, leftValue, rightText, rightValue) => {
     doc.rect(30, y, 260, 22).fill('#add8e6');
     doc.fillColor('black').fontSize(9).font('Helvetica-Bold')
        .text(`Staff Sheet Status`, 35, y + 7);
-    doc.font('Helvetica-Bold')
-   .fillColor('black')
-   .text(p.staff_sheet_status || 'Active', 220, y + 7, { width: 65, align: 'right' });
+        doc.font('Helvetica-Bold').fillColor('black')
+       .text(p.staff_sheet_status || 'Active', 225, y + 7, { width: 50, align: 'right' });
 
-// Blue dark tick next to status
-doc.fillColor('#00008B') // Dark Blue
-   .fontSize(11)
-   .text('✓', 288, y + 6);
+    // Instagram-style Blue Verified Badge (Circle + White Tick)
+    const statusText = String(p.staff_sheet_status || 'Active').trim();
+    if (statusText.toLowerCase() === 'active') {
+      const cx = 288;        // badge center X
+      const cy = y + 13;     // badge center Y (box ke beech me)
+      const r = 5.5;         // circle radius
 
-doc.fillColor('black').fontSize(9); // reset color & size for next elements
+      // Dark Blue Circle
+      doc.circle(cx, cy, r).fill('#0033A0');
+
+      // White Tick inside Circle
+      doc.fillColor('white').font('Helvetica-Bold').fontSize(8)
+         .text('✓', cx - 3.5, cy - 4.2);
+    }
+
+    // Reset
+    doc.fillColor('black').font('Helvetica').fontSize(9);
 
     // 2) Pending/Balance Negative Salary (Grey Box - Deductions side / Right)
     doc.rect(300, y, 265, 22).fill('#d3d3d3');
