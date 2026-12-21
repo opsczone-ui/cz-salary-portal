@@ -473,11 +473,7 @@ if (statusText.toLowerCase() === 'active') {
     // --- FOOTER ---
     y += 60;
     doc.fillColor('black').fontSize(8).font('Helvetica-Bold');
-    doc.text('NOTE: If you have any concern related to payslip please contact your city POC.', 30, y);
     
-    y += 20;
-    doc.text('M D SHAKEEL', 30, y);
-    doc.font('Helvetica').text('DUBAI & SUH', 30, y + 12);
     
         // --- NOTE ---
     y += 15;
