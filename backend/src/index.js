@@ -5,6 +5,7 @@ const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const xlsx = require('xlsx');
 const PDFDocument = require('pdfkit');
+const path = require('path');           // 👈 YE LINE ADD KARO
 require('dotenv').config();
 
 const app = express();
@@ -439,22 +440,14 @@ const drawRow = (leftText, leftValue, rightText, rightValue) => {
     doc.rect(30, y, 260, 22).fill('#add8e6');
     doc.fillColor('black').fontSize(9).font('Helvetica-Bold')
        .text(`Staff Sheet Status`, 35, y + 7);
-        doc.font('Helvetica-Bold').fillColor('black')
+            doc.font('Helvetica-Bold').fillColor('black')
        .text(p.staff_sheet_status || 'Active', 225, y + 7, { width: 50, align: 'right' });
 
-    // Instagram-style Blue Verified Badge (Circle + White Tick)
+    // Instagram-style Verified Badge (Image)
     const statusText = String(p.staff_sheet_status || 'Active').trim();
     if (statusText.toLowerCase() === 'active') {
-      const cx = 288;        // badge center X
-      const cy = y + 13;     // badge center Y (box ke beech me)
-      const r = 5.5;         // circle radius
-
-      // Dark Blue Circle
-      doc.circle(cx, cy, r).fill('#0033A0');
-
-      // White Tick inside Circle
-      doc.fillColor('white').font('Helvetica-Bold').fontSize(8)
-         .text('✓', cx - 3.5, cy - 4.2);
+      const badgePath = path.join(__dirname, 'verified-badge.png');
+      doc.image(badgePath, 282, y + 4, { width: 14, height: 14 });
     }
 
     // Reset
