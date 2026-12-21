@@ -408,15 +408,15 @@ const drawRow = (leftText, leftValue, rightText, rightValue) => {
     drawRow('Rider Incentive', p.rider_incentive, 'Old Loan Recovery', p.old_company_loan || p.old_loan_recovery);
     drawRow('Unpaid Incentive', p.unpaid_incentive, 'UAC/RTA/Food Permit', p.operating_permits);
     drawRow('Rider Special Project Payment', p.special_projects, 'Previous Advance', p.advances);
-    drawRow('Rider Positive Adjustment', p.rider_positive_adjustment, '', '');
-    drawRow('Salik', p.salik, 'COD Penalty', p.cod_penalty);
-    drawRow('Inventory Deduction', p.inventory_deduction, 'Less Order Penalty', p.less_order_penalty);
-    drawRow('Inventory Claim Return', p.inventory_claim_return, 'Late Login + No Show Penalty', p.late_login_penalty);
-    drawRow('COD Deficit', p.cod_deficit, 'Medical Insurance', p.medical_insurance);
-    drawRow('Wallet Paid Distance & Incentive', p.wallet_paid_distance, 'Sim Extra Usage', p.sim_extra_usage);
-    drawRow('Clawback Deduction', p.clawback_deduction, 'Workman Compensation Insurance', p.workman_comp_insurance);
-    drawRow('Hold Salary', p.hold_salary, 'Comfort Zone Rewards', p.comfort_zone_rewards);
-    drawRow('Rider Adjustment', p.adjustment, 'Paid By C3/Cash', p.paid_by);
+    drawRow('Rider Positive Adjustment', p.rider_positive_adjustment, 'COD Penalty', p.cod_penalty);
+    drawRow('Salik', p.salik, 'Less Order Penalty', p.less_order_penalty);
+    drawRow('Inventory Deduction', p.inventory_deduction, 'Late Login + No Show Penalty', p.late_login_penalty);
+    drawRow('Inventory Claim Return', p.inventory_claim_return, 'Medical Insurance', p.medical_insurance);
+    drawRow('COD Deficit', p.cod_deficit, 'Sim Extra Usage', p.sim_extra_usage);
+    drawRow('Wallet Paid Distance & Incentive', p.wallet_paid_distance, 'Workman Compensation Insurance', p.workman_comp_insurance);
+    drawRow('Clawback Deduction', p.clawback_deduction, 'Comfort Zone Rewards', p.comfort_zone_rewards);
+    drawRow('Hold Salary', p.hold_salary, 'Paid By C3/Cash', p.paid_by);
+    drawRow('Rider Adjustment', p.adjustment, '', '');
 
     y += 10;
 
@@ -447,7 +447,7 @@ const drawRow = (leftText, leftValue, rightText, rightValue) => {
     doc.fillColor('black').fontSize(9).font('Helvetica-Bold')
        .text(`Pending/Balance Negative Salary`, 305, y + 7);
     doc.font('Helvetica-Bold')
-       .text(formatAmt(p.balance), 450, y + 7, { width: 110, align: 'right' });
+       .text(formatAmt(p.last_month_negative_salary), 450, y + 7, { width: 110, align: 'right' });
 
     y += 35; // Net Salary se pehle gap
     // --- NET SALARY ---
