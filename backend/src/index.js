@@ -432,22 +432,22 @@ const drawRow = (leftText, leftValue, rightText, rightValue) => {
     doc.text(`AED ${formatAmt(p.gross_salary - p.net_salary_payable)}`, 505, y + 8, { width: 60, align: 'right' });
 
     y += 45;
-    // --- EXTRA BOXES (Grey Box + Staff Sheet Status) ---
+        // --- EXTRA BOXES (Staff Sheet Status + Grey Box) ---
     y += 10; // thoda gap
 
-    // 1) Pending/Balance Negative Salary (Grey Box - Left side)
-    doc.rect(30, y, 260, 22).fill('#d3d3d3');
+    // 1) Staff Sheet Status (Light Blue Box - Income side / Left)
+    doc.rect(30, y, 260, 22).fill('#add8e6');
     doc.fillColor('black').fontSize(9).font('Helvetica-Bold')
-       .text(`Pending/Balance Negative Salary`, 35, y + 7);
+       .text(`Staff Sheet Status`, 35, y + 7);
     doc.font('Helvetica-Bold')
-       .text(formatAmt(p.balance), 230, y + 7, { width: 55, align: 'right' });
+       .text(p.staff_sheet_status || 'Active', 220, y + 7, { width: 65, align: 'right' });
 
-    // 2) Staff Sheet Status (Light Blue Box - Right side)
-    doc.rect(300, y, 265, 22).fill('#add8e6');
+    // 2) Pending/Balance Negative Salary (Grey Box - Deductions side / Right)
+    doc.rect(300, y, 265, 22).fill('#d3d3d3');
     doc.fillColor('black').fontSize(9).font('Helvetica-Bold')
-       .text(`Staff Sheet Status`, 305, y + 7);
+       .text(`Pending/Balance Negative Salary`, 305, y + 7);
     doc.font('Helvetica-Bold')
-       .text(p.staff_sheet_status || 'Active', 450, y + 7, { width: 110, align: 'right' });
+       .text(formatAmt(p.balance), 450, y + 7, { width: 110, align: 'right' });
 
     y += 35; // Net Salary se pehle gap
     // --- NET SALARY ---
