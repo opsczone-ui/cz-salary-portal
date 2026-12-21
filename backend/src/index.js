@@ -14,10 +14,12 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors({
   origin: "https://cz-salary-portal.vercel.app",
-  methods: ["GET", "POST", "PUT", "DELETE"],
-  allowedHeaders: ["Content-Type", "Authorization"], // 👈 YE ADD KARO
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true
 }));
+
+app.options('*', cors()); // 👈 Preflight requests ke liye zaroori
 
 app.use(express.json());
 const upload = multer({ storage: multer.memoryStorage() });
