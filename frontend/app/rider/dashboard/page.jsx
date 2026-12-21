@@ -46,8 +46,14 @@ export default function RiderDashboard() {
             confetti({ ...defaults, particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } });
           }, 250);
         }
-      } catch (err) {
+            } catch (err) {
         console.error(err);
+
+        // ✅ 403 Account Inactive check
+        if (err.response && err.response.status === 403) {
+          setPayslips([]); // slips clear kar do
+          alert(err.response.data?.message || 'Aapka account active nahi hai.');
+        }
       } finally {
         setLoading(false);
       }

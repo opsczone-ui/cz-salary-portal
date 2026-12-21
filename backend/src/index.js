@@ -277,7 +277,7 @@ app.get('/create-first-admin', async (req, res) => {
   } catch (err) { res.send('Error: ' + err.message); }
 });
 
-// 6. Rider Login
+// 6. Rider Login (With Active Status Lock)
 app.post('/api/rider/login', async (req, res) => {
   try {
     const { rider_id, quiz_code } = req.body;
@@ -292,12 +292,29 @@ app.post('/api/rider/login', async (req, res) => {
     if (quiz_code !== expectedCode) {
       return res.status(401).json({ success: false, message: 'Galat security code.' });
     }
+
+    // ✅ Active status check
+    const statusResult = await pool.query(
+      `SELECT staff_sheet_status FROM payslips 
+       WHERE rider_id = $1 ORDER BY created_at DESC LIMIT 1`,
+      [rider_id]
+    );
+
+    const status = statusResult.rows[0]?.staff_sheet_status || 'Inactive';
+
+    if (String(status).trim().toLowerCase() !== 'active') {
+      return res.status(403).json({ 
+        success: false, 
+        message: 'Aapka account active nahi hai. Salary slip dekhne ke liye admin se contact karein.' 
+      });
+    }
     
     res.json({ 
       success: true, 
       rider: { rider_id: result.rows[0].rider_id, name: result.rows[0].rider_name } 
     });
   } catch (err) { 
+    console.error('RIDER LOGIN ERROR:', err);
     res.status(500).json({ success: false, message: 'Server error' }); 
   }
 });

@@ -10,9 +10,8 @@ export default function RiderLogin() {
   const [quizCode, setQuizCode] = useState('');
   const [error, setError] = useState('');
 
-  const handleLogin = async (e) => {
+    const handleLogin = async (e) => {
     e.preventDefault();
-    setError('');
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://cz-salary-portal.onrender.com';
       const res = await axios.post(`${apiUrl}/api/rider/login`, {
@@ -20,12 +19,30 @@ export default function RiderLogin() {
         quiz_code: quizCode
       });
 
-      if (res.data.success) {
-        localStorage.setItem('rider_info', JSON.stringify(res.data.rider));
-        router.push('/rider/dashboard');
+      // Agar backend 403 bheje (non-active rider)
+      if (res.status !== 200) {
+        alert(res.data?.message || 'Aapka account active nahi hai.');
+        return;
       }
+
+      // ✅ Normal login flow
+      if (res.data.success) {
+        localStorage.setItem('rider', JSON.stringify(res.data.rider));
+        router.push('/rider/dashboard');
+      } else {
+        alert(res.data.message || 'Login fail ho gaya');
+      }
+
     } catch (err) {
-      setError(err.response?.data?.message || 'Login fail hua');
+      console.error(err);
+
+      // ✅ 403 Account Inactive check
+      if (err.response && err.response.status === 403) {
+        alert(err.response.data?.message || 'Aapka account active nahi hai. Salary slip dekhne ke liye admin se contact karein.');
+        return;
+      }
+
+      alert('Login fail ho gaya. Please try again.');
     }
   };
 
