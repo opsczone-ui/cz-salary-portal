@@ -403,8 +403,8 @@ const drawRow = (leftText, leftValue, rightText, rightValue) => {
     drawRow('Rider Pickup Payment', p.pickup_cost, 'Vehicle Salik', p.vehicle_salik);
     drawRow('Rider Dropoff Payment', p.dropoff_cost, 'Vehicle Maintenance', p.vehicle_maintenance);
     drawRow('Rider Return Trips Payment', p.return_order, 'Previous Month Fine, Salik & Main', p.previous_month_fine);
-    drawRow('Rider Distance Payment', p.distance_amount, 'New Loan Recovery', p.new_loan_recovery);
-    drawRow('Rider Incentive', p.rider_incentive, 'Old Loan Recovery', p.old_loan_recovery);
+    drawRow('Rider Distance Payment', p.distance_amount, 'New Loan Recovery', p.new_company_loan || p.new_loan_recovery);
+    drawRow('Rider Incentive', p.rider_incentive, 'Old Loan Recovery', p.old_company_loan || p.old_loan_recovery);
     drawRow('Unpaid Incentive', p.unpaid_incentive, 'UAC/RTA/Food Permit', p.operating_permits);
     drawRow('Rider Special Project Payment', p.special_projects, 'Previous Advance', p.advances);
     drawRow('Rider Positive Adjustment', p.rider_positive_adjustment, 'Pending/Balance Negative Salary', p.balance);
