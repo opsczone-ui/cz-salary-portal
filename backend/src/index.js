@@ -302,21 +302,43 @@ app.post('/api/rider/login', async (req, res) => {
   }
 });
 
-// 7. Rider Payslips Fetch
+// 7. Rider Payslips Fetch (With Active Status Lock)
 app.get('/api/rider/payslips/:riderId', async (req, res) => {
   try {
-    // Yahan humne completed_deliveries add kar diya hai
+    const riderId = req.params.riderId;
+
+    // 1) Latest status check karo
+    const statusResult = await pool.query(
+      `SELECT staff_sheet_status FROM payslips 
+       WHERE rider_id = $1 ORDER BY created_at DESC LIMIT 1`,
+      [riderId]
+    );
+
+    const status = statusResult.rows[0]?.staff_sheet_status || 'Inactive';
+
+    if (String(status).trim().toLowerCase() !== 'active') {
+      return res.status(403).json({ 
+        success: false, 
+        message: 'Aapka account active nahi hai. Salary slip dekhne ke liye admin se contact karein.' 
+      });
+    }
+
+    // 2) Active hai toh payslips bhejo
     const result = await pool.query(
       `SELECT id, rider_id, month_label, gross_salary, total_deductions, net_salary_payable, completed_deliveries, created_at 
        FROM payslips WHERE rider_id = $1 ORDER BY created_at DESC`, 
-      [req.params.riderId]
+      [riderId]
     );
+
     res.json({ success: true, payslips: result.rows });
+
   } catch (err) { 
+    console.error('RIDER PAYSLIPS ERROR:', err);
     res.status(500).json({ success: false, message: 'Server error' }); 
   }
 });
-// 8. Rider Payslip PDF Download (Final Professional Design)
+
+// 8. Rider Payslip PDF Download (Final Professional Design + Active Lock)
 app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
   try {
     const { id } = req.params;
@@ -333,11 +355,22 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     }
 
     const p = result.rows[0];
+
+    // ✅ Active status check
+    if (String(p.staff_sheet_status || '').trim().toLowerCase() !== 'active') {
+      return res.status(403).json({ 
+        success: false, 
+        message: 'Aapka account active nahi hai. Salary slip download nahi kar sakte.' 
+      });
+    }
+
     const doc = new PDFDocument({ margin: 30, size: 'A4' });
     
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename=Payslip-${p.rider_id}-${p.month_label}.pdf`);
     doc.pipe(res);
+
+    // ... (baaki PDF generation code waisa hi rahega)
 
     const darkBlue = '#0f172a';
     const green = '#10b981';
