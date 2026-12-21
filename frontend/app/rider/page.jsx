@@ -10,7 +10,7 @@ export default function RiderLogin() {
   const [quizCode, setQuizCode] = useState('');
   const [error, setError] = useState('');
 
-    const handleLogin = async (e) => {
+      const handleLogin = async (e) => {
     e.preventDefault();
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://cz-salary-portal.onrender.com';
@@ -19,13 +19,7 @@ export default function RiderLogin() {
         quiz_code: quizCode
       });
 
-      // Agar backend 403 bheje (non-active rider)
-      if (res.status !== 200) {
-        alert(res.data?.message || 'Aapka account active nahi hai.');
-        return;
-      }
-
-      // ✅ Normal login flow
+      // ✅ Normal login flow (Active rider)
       if (res.data.success) {
         localStorage.setItem('rider', JSON.stringify(res.data.rider));
         router.push('/rider/dashboard');
@@ -36,9 +30,21 @@ export default function RiderLogin() {
     } catch (err) {
       console.error(err);
 
-      // ✅ 403 Account Inactive check
+      // 403 = Non-active rider
       if (err.response && err.response.status === 403) {
         alert(err.response.data?.message || 'Aapka account active nahi hai. Salary slip dekhne ke liye admin se contact karein.');
+        return;
+      }
+
+      // 401 = Galat security code
+      if (err.response && err.response.status === 401) {
+        alert(err.response.data?.message || 'Galat security code.');
+        return;
+      }
+
+      // 404 = Rider ID nahi mili
+      if (err.response && err.response.status === 404) {
+        alert(err.response.data?.message || 'Rider ID nahi mili.');
         return;
       }
 
