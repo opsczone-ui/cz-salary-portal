@@ -177,9 +177,10 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
   parseAmt(cleanRow['simextrausage'] || 0),             // 39 - sim_extra_usage
   parseAmt(cleanRow['workmancompinsurance'] || 0),      // 40 - workman_comp_insurance
   parseAmt(cleanRow['comfortzonerewards'] || 0),        // 41 - comfort_zone_rewards
-  String(cleanRow['paidbyc3cash'] || cleanRow['paidby'] || 'Cash').trim(), // 42 - paid_by
-  String(cleanRow['city'] || cleanRow['workingcity'] || '').trim() // 43 - working_city
-]);
+        String(cleanRow['paidbyc3cash'] || cleanRow['paidby'] || 'Cash').trim(), // 42 - paid_by
+      String(cleanRow['city'] || cleanRow['workingcity'] || '').trim(), // 43 - working_city
+      String(cleanRow['staffsheetstatus'] || 'Active').trim() // 44 - staff_sheet_status
+    ]);
     }
 
     // Bulk Insert Riders
@@ -211,13 +212,13 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
     previous_month_fine, new_company_loan, old_company_loan, operating_permits,
     advances, balance, cod_penalty, less_order_penalty, late_login_penalty,
     medical_insurance, sim_extra_usage, workman_comp_insurance, comfort_zone_rewards,
-    paid_by, working_city
+    paid_by, working_city, staff_sheet_status
   )
   VALUES ${chunk.map((_, j) => {
-    const offset = j * 43;
-    return `(${Array.from({length: 43}, (_, i) => `$${offset + i + 1}`).join(',')})`;
+    const offset = j * 44;
+return `(${Array.from({length: 44}, (_, i) => `$${offset + i + 1}`).join(',')})`;
   }).join(',')}
-  ON CONFLICT DO NOTHING
+    ON CONFLICT DO NOTHING
 `;
         await pool.query(payslipQuery, chunk.flat());
       }
