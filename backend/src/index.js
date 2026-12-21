@@ -479,14 +479,40 @@ if (statusText.toLowerCase() === 'active') {
     doc.text('M D SHAKEEL', 30, y);
     doc.font('Helvetica').text('DUBAI & SUH', 30, y + 12);
     
-    doc.font('Helvetica-Bold').text('AUTHORIZED BY_______', 400, y + 12, { width: 155, align: 'right' });
+        // --- NOTE ---
+    y += 15;
+    doc.fillColor('black').font('Helvetica-Bold').fontSize(8)
+       .text('NOTE:', 30, y);
+    y += 12;
+    doc.font('Helvetica-Bold').fontSize(7.5)
+       .text('If you have any concern related to payslip please feel free to Contact your city POC during office timing from 10:00 AM To 6:00 PM.', 30, y);
 
-    y += 40;
-    doc.rect(30, y, 200, 20).fill(darkBlue);
-    doc.fillColor('white').font('Helvetica-Bold').text('EMPLOYEE SIGNATURE', 30, y + 6, { align: 'center', width: 200 });
+    // --- GREEN POC BAR ---
+    y += 15;
+    doc.rect(30, y, 535, 26).fill('#00FF00'); // Bright Green Excel jaisa
+    doc.fillColor('black').font('Helvetica-Bold').fontSize(8);
 
-    doc.rect(365, y, 200, 20).fill(darkBlue);
-    doc.text('AUTHORIZED SIGNATURE', 365, y + 6, { align: 'center', width: 200 });
+    // POC 1 (Dubai)
+    doc.text('M D SHAEEL, MIAN SAQIB', 30, y + 5, { width: 180, align: 'center' });
+    doc.text('DUBAI', 30, y + 15, { width: 180, align: 'center' });
+
+    // POC 2 (SHJ, AJM, UAQ & RAK)
+    doc.text('SHAHMEER', 210, y + 5, { width: 180, align: 'center' });
+    doc.text('SHJ, AJM, UAQ & RAK', 210, y + 15, { width: 180, align: 'center' });
+
+    // POC 3 (AUH & AAN)
+    doc.text('SAQLAIN', 390, y + 5, { width: 175, align: 'center' });
+    doc.text('AUH & AAN', 390, y + 15, { width: 175, align: 'center' });
+
+    // --- SIGNATURES ---
+    y += 50;
+    doc.fillColor('black').font('Helvetica-Bold').fontSize(8.5);
+    
+    // Left: EMPLOYEE SIGNATURE
+    doc.text('EMPLOYEE SIGNATURE_______________________', 30, y);
+    
+    // Right: ACCOUNTANT
+    doc.text('ACCOUNTANT_______________________', 330, y);
 
     doc.end();
 
