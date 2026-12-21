@@ -5,7 +5,8 @@ const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const xlsx = require('xlsx');
 const PDFDocument = require('pdfkit');
-const path = require('path');           // 👈 YE LINE ADD KARO
+const path = require('path');
+const fs = require('fs');           // 👈 YE LINE ADD KARO
 require('dotenv').config();
 
 const app = express();
@@ -443,11 +444,13 @@ const drawRow = (leftText, leftValue, rightText, rightValue) => {
             doc.font('Helvetica-Bold').fillColor('black')
        .text(p.staff_sheet_status || 'Active', 225, y + 7, { width: 50, align: 'right' });
 
-    // Instagram-style Verified Badge (Image)
+        // Instagram-style Verified Badge (Image with safe check)
     const statusText = String(p.staff_sheet_status || 'Active').trim();
     if (statusText.toLowerCase() === 'active') {
       const badgePath = path.join(__dirname, 'verified-badge.png');
-      doc.image(badgePath, 282, y + 4, { width: 14, height: 14 });
+      if (fs.existsSync(badgePath)) {
+        doc.image(badgePath, 282, y + 4, { width: 14, height: 14 });
+      }
     }
 
     // Reset
