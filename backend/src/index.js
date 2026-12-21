@@ -408,7 +408,7 @@ const drawRow = (leftText, leftValue, rightText, rightValue) => {
     drawRow('Rider Incentive', p.rider_incentive, 'Old Loan Recovery', p.old_company_loan || p.old_loan_recovery);
     drawRow('Unpaid Incentive', p.unpaid_incentive, 'UAC/RTA/Food Permit', p.operating_permits);
     drawRow('Rider Special Project Payment', p.special_projects, 'Previous Advance', p.advances);
-    drawRow('Rider Positive Adjustment', p.rider_positive_adjustment, 'Pending/Balance Negative Salary', p.balance);
+    drawRow('Rider Positive Adjustment', p.rider_positive_adjustment, '', '');
     drawRow('Salik', p.salik, 'COD Penalty', p.cod_penalty);
     drawRow('Inventory Deduction', p.inventory_deduction, 'Less Order Penalty', p.less_order_penalty);
     drawRow('Inventory Claim Return', p.inventory_claim_return, 'Late Login + No Show Penalty', p.late_login_penalty);
@@ -432,7 +432,24 @@ const drawRow = (leftText, leftValue, rightText, rightValue) => {
     doc.text(`AED ${formatAmt(p.gross_salary - p.net_salary_payable)}`, 505, y + 8, { width: 60, align: 'right' });
 
     y += 45;
+    // --- EXTRA BOXES (Grey Box + Staff Sheet Status) ---
+    y += 10; // thoda gap
 
+    // 1) Pending/Balance Negative Salary (Grey Box - Left side)
+    doc.rect(30, y, 260, 22).fill('#d3d3d3');
+    doc.fillColor('black').fontSize(9).font('Helvetica-Bold')
+       .text(`Pending/Balance Negative Salary`, 35, y + 7);
+    doc.font('Helvetica-Bold')
+       .text(formatAmt(p.balance), 230, y + 7, { width: 55, align: 'right' });
+
+    // 2) Staff Sheet Status (Light Blue Box - Right side)
+    doc.rect(300, y, 265, 22).fill('#add8e6');
+    doc.fillColor('black').fontSize(9).font('Helvetica-Bold')
+       .text(`Staff Sheet Status`, 305, y + 7);
+    doc.font('Helvetica-Bold')
+       .text(p.staff_sheet_status || 'Active', 450, y + 7, { width: 110, align: 'right' });
+
+    y += 35; // Net Salary se pehle gap
     // --- NET SALARY ---
     doc.rect(30, y, 535, 35).fill(green);
     doc.fillColor('white').fontSize(12).text('NET SALARY PAYABLE', 40, y + 10);
