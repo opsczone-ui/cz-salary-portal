@@ -15,6 +15,7 @@ const PORT = process.env.PORT || 5000;
 app.use(cors({
   origin: "https://cz-salary-portal.vercel.app",
   methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"], // 👈 YE ADD KARO
   credentials: true
 }));
 
@@ -305,20 +306,24 @@ app.post('/api/rider/login', async (req, res) => {
     const status = statusResult.rows[0]?.staff_sheet_status || 'Inactive';
     console.log('LOGIN STATUS CHECK:', rider_id, '-> status =', JSON.stringify(status));
 
-    if (String(status).trim().toLowerCase() !== 'active') {
-      return res.status(403).json({ 
-        success: false, 
-        message: 'Aapka account active nahi hai. Salary slip dekhne ke liye admin se contact karein.' 
+        if (String(status).trim().toLowerCase() !== 'active') {
+      return res.status(403).json({
+        success: false,
+        message: 'Aapka account active nahi hai. Salary slip dekhne ke liye admin se contact karein.'
       });
     }
-    
-    res.json({ 
-      success: true, 
-      rider: { rider_id: result.rows[0].rider_id, name: result.rows[0].rider_name } 
+
+    // ✅ Debug log
+    console.log('ABOUT TO SEND LOGIN SUCCESS:', result.rows[0].rider_id);
+
+    res.json({
+      success: true,
+      rider: { rider_id: result.rows[0].rider_id, name: result.rows[0].rider_name }
     });
-  } catch (err) { 
+
+  } catch (err) {
     console.error('RIDER LOGIN ERROR:', err);
-    res.status(500).json({ success: false, message: 'Server error' }); 
+    res.status(500).json({ success: false, message: 'Server error' });
   }
 });
 
@@ -349,7 +354,12 @@ app.get('/api/rider/payslips/:riderId', async (req, res) => {
        FROM payslips WHERE rider_id = $1 ORDER BY created_at DESC`, 
       [riderId]
     );
+    console.log('ABOUT TO SEND LOGIN SUCCESS:', result.rows[0].rider_id);
 
+    res.json({ 
+      success: true, 
+      rider: { rider_id: result.rows[0].rider_id, name: result.rows[0].rider_name } 
+    });
     res.json({ success: true, payslips: result.rows });
 
   } catch (err) { 
