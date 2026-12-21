@@ -444,14 +444,15 @@ const drawRow = (leftText, leftValue, rightText, rightValue) => {
             doc.font('Helvetica-Bold').fillColor('black')
        .text(p.staff_sheet_status || 'Active', 225, y + 7, { width: 50, align: 'right' });
 
-        // Instagram-style Verified Badge (Image with safe check)
-    const statusText = String(p.staff_sheet_status || 'Active').trim();
-    if (statusText.toLowerCase() === 'active') {
-      const badgePath = path.join(__dirname, 'verified-badge.png');
-      if (fs.existsSync(badgePath)) {
-        doc.image(badgePath, 282, y + 4, { width: 14, height: 14 });
-      }
-    }
+        const statusText = String(p.staff_sheet_status || 'Active').trim();
+console.log('STATUS TEXT:', JSON.stringify(statusText));
+const badgePath = path.join(__dirname, 'verified-badge.png');
+console.log('BADGE PATH:', badgePath, 'EXISTS:', fs.existsSync(badgePath));
+if (statusText.toLowerCase() === 'active') {
+  if (fs.existsSync(badgePath)) {
+    doc.image(badgePath, 282, y + 4, { width: 14, height: 14 });
+  }
+}
 
     // Reset
     doc.fillColor('black').font('Helvetica').fontSize(9);
