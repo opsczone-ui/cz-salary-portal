@@ -9,7 +9,8 @@ export default function RiderDashboard() {
   const [loading, setLoading] = useState(true);
   const [searchMonth, setSearchMonth] = useState('');
   const [selectedMonth, setSelectedMonth] = useState('');
-  const [selectedYear, setSelectedYear] = useState(""); // <-- Ye naya add karein
+  const [selectedYear, setSelectedYear] = useState("");
+
   // Logout function
   const handleLogout = () => {
     localStorage.clear();
@@ -47,12 +48,12 @@ export default function RiderDashboard() {
             confetti({ ...defaults, particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } });
           }, 250);
         }
-            } catch (err) {
+      } catch (err) {
         console.error(err);
 
         // ✅ 403 Account Inactive check
         if (err.response && err.response.status === 403) {
-          setPayslips([]); // slips clear kar do
+          setPayslips([]);
           alert(err.response.data?.message || 'Aapka account active nahi hai.');
         }
       } finally {
@@ -64,6 +65,26 @@ export default function RiderDashboard() {
 
   if (loading) return <div className="min-h-screen bg-gray-100 flex items-center justify-center text-xl font-bold">Loading Dashboard...</div>;
   if (!rider) return null;
+
+  // ✅ Filtered Payslips (Month + Year + Search)
+  const filteredPayslips = payslips.filter((p) => {
+    const label = p.month_label || "";
+    const [, year] = label.split("-");
+
+    // Month Dropdown match
+    if (selectedMonth && label !== selectedMonth) return false;
+
+    // Year Dropdown match
+    if (selectedYear && year !== selectedYear) return false;
+
+    // Search Box match (month_label ya year dono se match ho)
+    if (searchMonth) {
+      const q = searchMonth.toLowerCase();
+      if (!label.toLowerCase().includes(q)) return false;
+    }
+
+    return true;
+  });
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -80,20 +101,20 @@ export default function RiderDashboard() {
               )}
             </div>
             <div className="max-w-[220px] md:max-w-[300px]">
-  <h1 className="font-bold text-sm md:text-base leading-tight break-words">
-    {rider.name}
-  </h1>
-  <p className="text-xs text-green-200 mt-0.5">Rider ID: {rider.rider_id}</p>
-</div>
-</div>
+              <h1 className="font-bold text-sm md:text-base leading-tight break-words">
+                {rider.name}
+              </h1>
+              <p className="text-xs text-green-200 mt-0.5">Rider ID: {rider.rider_id}</p>
+            </div>
+          </div>
 
-{/* Center: Owner Name */}
-<div className="text-center hidden md:block mr-4">
-  <p className="text-xs text-yellow-300 font-semibold uppercase tracking-widest">System Owner</p>
-  <span className="text-lg font-extrabold text-white tracking-wide">
-    M D SHAKEEL
-  </span>
-</div>
+          {/* Center: Owner Name */}
+          <div className="text-center hidden md:block mr-4">
+            <p className="text-xs text-yellow-300 font-semibold uppercase tracking-widest">System Owner</p>
+            <span className="text-lg font-extrabold text-white tracking-wide">
+              M D SHAKEEL
+            </span>
+          </div>
 
           {/* Right Side: Logout Button */}
           <div>
@@ -119,60 +140,49 @@ export default function RiderDashboard() {
             <p className="text-yellow-100 text-sm mt-2">Keep up the great work! 🎉</p>
           </div>
         )}
-              {/* Search Box + Month + Year Dropdown */}
-<div className="flex flex-wrap gap-4 mb-6">
-  <input
-    type="text"
-    placeholder="Search by Month or Year (e.g. Aug-26 or 2026)"
-    value={searchMonth}
-    onChange={(e) => setSearchMonth(e.target.value)}
-    className="flex-1 min-w-[200px] p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
-  />
 
-  {/* Month Dropdown */}
-  <select
-    value={selectedMonth}
-    onChange={(e) => setSelectedMonth(e.target.value)}
-    className="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
-  >
-    <option value="">All Months</option>
-    {[...new Set(payslips.map(p => p.month_label))].map(month => (
-      <option key={month} value={month}>{month}</option>
-    ))}
-  </select>
+        {/* Search Box + Month + Year Dropdown */}
+        <div className="flex flex-wrap gap-4 mb-6">
+          <input
+            type="text"
+            placeholder="Search by Month or Year (e.g. Aug-26 or 26)"
+            value={searchMonth}
+            onChange={(e) => setSearchMonth(e.target.value)}
+            className="flex-1 min-w-[200px] p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
+          />
 
-  {/* Year Dropdown */}
-  <select
-    value={selectedYear}
-    onChange={(e) => setSelectedYear(e.target.value)}
-    className="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
-  >
-    <option value="">All Years</option>
-    {[...new Set(payslips.map(p => p.month_label?.split("-")[1]).filter(Boolean))].map(year => (
-      <option key={year} value={year}>{year}</option>
-    ))}
-  </select>
-</div>
+          {/* Month Dropdown */}
+          <select
+            value={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
+            className="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
+          >
+            <option value="">All Months</option>
+            {[...new Set(payslips.map(p => p.month_label))].map(month => (
+              <option key={month} value={month}>{month}</option>
+            ))}
+          </select>
+
+          {/* Year Dropdown */}
+          <select
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(e.target.value)}
+            className="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
+          >
+            <option value="">All Years</option>
+            {[...new Set(payslips.map(p => p.month_label?.split("-")[1]).filter(Boolean))].map(year => (
+              <option key={year} value={year}>{year}</option>
+            ))}
+          </select>
+        </div>
 
         <h2 className="text-xl font-bold text-gray-900 mb-4">Your Payslips</h2>
         
-        
-        {payslips.length === 0 ? (
+        {filteredPayslips.length === 0 ? (
           <p className="text-gray-600 font-semibold">Abhi koi payslip available nahi hai.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {payslips
-  .filter(p => {
-    const label = p.month_label || "";
-    const [, year] = label.split("-");
-
-    if (selectedMonth && label !== selectedMonth) return false;
-    if (selectedYear && year !== selectedYear) return false;
-    if (searchMonth && !label.toLowerCase().includes(searchMonth.toLowerCase())) return false;
-
-    return true;
-  })
-  .map((p) => (
+            {filteredPayslips.map((p) => (
               <div key={p.id} className="bg-white p-5 rounded-xl shadow border border-gray-200 flex justify-between items-center">
                 <div>
                   <h3 className="font-bold text-lg text-gray-900">{p.month_label}</h3>
