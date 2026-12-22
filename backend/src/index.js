@@ -409,20 +409,24 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     doc.fillColor('white').fontSize(20).font('Helvetica-Bold').text('SALARY SLIP', 30, 45, { align: 'center' });
     doc.fontSize(10).font('Helvetica').text(`-- ${p.month_label} --`, 30, 90, { align: 'center' });
     
-    // --- EMPLOYEE DETAILS ---
+        // --- EMPLOYEE DETAILS ---
     doc.fillColor('black').fontSize(9).font('Helvetica-Bold');
     const detailsY = 120;
     
+    // LEFT SIDE
     doc.text(`RIDER ID: ${p.rider_id}`, 30, detailsY);
     doc.font('Helvetica-Bold').fontSize(10)
-   .text(`RIDER NAME: ${p.rider_name}`, 30, detailsY + 15, { width: 300, ellipsis: true });
-    doc.text(`DESIGNATION: Bike Rider`, 30, detailsY + 30);
+       .text(`RIDER NAME: ${p.rider_name}`, 30, detailsY + 15, { width: 250, ellipsis: true });
+    doc.text(`DESIGNATION: Bike Rider`, 30, detailsY + 45);
 
-    doc.text(`MONTH/YEAR: ${p.month_label}`, 300, detailsY);
-    doc.text(`WORKING CITY: ${p.city || 'Dubai'}`, 300, detailsY + 15);
-    doc.text(`COMPLETED DELIVERIES: ${p.completed_deliveries || '0'}`, 300, detailsY + 30);
+    // RIGHT SIDE (Right-aligned)
+    doc.font('Helvetica-Bold').fontSize(10)
+       .text(`MONTH/YEAR: ${p.month_label}`, 300, detailsY, { width: 265, align: 'right' });
+    doc.text(`WORKING CITY: ${p.city || 'Dubai'}`, 300, detailsY + 20, { width: 265, align: 'right' });
+    doc.text(`COMPLETED DELIVERIES: ${p.completed_deliveries || '0'}`, 300, detailsY + 40, { width: 265, align: 'right' });
 
-    doc.moveTo(30, detailsY + 45).lineTo(565, detailsY + 45).stroke('#e5e7eb');
+    // Divider line (neeche, taaki 2-line name ke baad bhi na chhuye)
+    doc.moveTo(30, detailsY + 65).lineTo(565, detailsY + 65).stroke('#e5e7eb');
 
         // --- TABLE HEADERS ---
 const tableY = 180;
