@@ -57,35 +57,46 @@ if (err.response && err.response.status === 403) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-600 to-teal-700 flex items-center justify-center p-4">
-      <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl shadow-2xl p-8 w-full max-w-md">
-        
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-white rounded-full mx-auto flex items-center justify-center mb-4 shadow-lg">
-             <span className="text-2xl font-bold text-green-700">CZ</span>
-          </div>
-          <h1 className="text-2xl font-extrabold text-white">Rider Login</h1>
-          <p className="text-sm text-green-100 mt-1">Apni Salary Slip dekhein</p>
-        </div>
+  <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl shadow-2xl p-8 w-full max-w-md">
+    
+    <div className="text-center mb-8">
+      <div className="w-16 h-16 bg-white rounded-full mx-auto flex items-center justify-center mb-4 shadow-lg">
+         <span className="text-2xl font-bold text-green-700">CZ</span>
+      </div>
+      <h1 className="text-2xl font-extrabold text-white">Rider Login</h1>
+      
+      {/* Subtitle - Dono Languages */}
+      <p className="text-sm text-green-100 mt-1">
+        Apni Salary Slip dekhein / View Your Salary Slip
+      </p>
+    </div>
 
-        {step === 1 && (
-          <div className="space-y-4">
-            <input
-              type="text" placeholder="Enter Rider ID (1234567)"
-              value={riderId} onChange={(e) => setRiderId(e.target.value)}
-              className="w-full bg-white/20 border border-white/30 rounded-xl px-4 py-3 text-white placeholder-gray-300 focus:outline-none" required
-            />
-            <button onClick={() => riderId.length > 3 && setStep(2)} className="w-full bg-green-500 text-white rounded-xl py-3 font-bold hover:bg-green-600">
-              Next
-            </button>
-          </div>
-        )}
+    {step === 1 && (
+      <div className="space-y-4">
+        <input
+          type="text" placeholder="Enter Rider ID (1234567)"
+          value={riderId} onChange={(e) => setRiderId(e.target.value)}
+          className="w-full bg-white/20 border border-white/30 rounded-xl px-4 py-3 text-white placeholder-gray-300 focus:outline-none" required
+        />
+        <button onClick={() => riderId.length > 3 && setStep(2)} className="w-full bg-green-500 text-white rounded-xl py-3 font-bold hover:bg-green-600">
+          Next
+        </button>
+      </div>
+    )}
 
-        {step === 2 && (
+                {step === 2 && (
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="bg-white/20 p-4 rounded-xl text-white text-sm">
-              <p className="mb-2">Security Code daalein:</p>
-              <p className="text-xs text-green-200 mb-2">Aapki ID ke <b>pehle 3 ank</b> aur <b>aakhri 1 ank</b></p>
-              <p className="font-bold">Example: {riderId ? riderId.substring(0,3) + riderId.slice(-1) : '1968'}</p>
+              <p className="mb-1 font-semibold">Security Code daalein / Enter Security Code:</p>
+              <p className="text-xs text-green-200 mb-1">
+                Aapki ID ke <b>pehle 3 ank</b> aur <b>aakhri 1 ank</b>
+              </p>
+              <p className="text-xs text-green-200 mb-2">
+                <b>First 3 digits</b> and <b>last 1 digit</b> of your ID
+              </p>
+              <p className="font-bold">
+                Example: {riderId ? riderId.substring(0,3) + riderId.slice(-1) : '1968'}
+              </p>
             </div>
             <input
               type="text" placeholder="Enter Code"
