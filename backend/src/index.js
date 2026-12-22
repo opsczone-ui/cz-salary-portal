@@ -428,11 +428,11 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     doc.font('Helvetica-Bold').fontSize(9)
        .text(`DESIGNATION: Bike Rider`, 30, detailsY + 30);
 
-    // RIGHT SIDE — x=380 se start, right-aligned
+        // RIGHT SIDE — left-aligned at x=380
     doc.font('Helvetica-Bold').fontSize(9)
-       .text(`MONTH/YEAR: ${p.month_label}`, 380, detailsY, { width: 185, align: 'right' });
-    doc.text(`WORKING CITY: ${p.city || 'Dubai'}`, 380, detailsY + 15, { width: 185, align: 'right' });
-    doc.text(`COMPLETED DELIVERIES: ${p.completed_deliveries || '0'}`, 380, detailsY + 30, { width: 185, align: 'right' });
+       .text(`MONTH/YEAR: ${p.month_label}`, 380, detailsY);
+    doc.text(`WORKING CITY: ${p.city || 'Dubai'}`, 380, detailsY + 15);
+    doc.text(`COMPLETED DELIVERIES: ${p.completed_deliveries || '0'}`, 380, detailsY + 30);
 
     // Divider line
     doc.moveTo(30, detailsY + 45).lineTo(565, detailsY + 45).stroke('#e5e7eb');
