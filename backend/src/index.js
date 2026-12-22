@@ -246,20 +246,47 @@ app.get('/api/admin/payslips', async (req, res) => {
   } catch (err) { res.status(500).json({ success: false, message: 'Server error' }); }
 });
 
-// 4. Add User
-app.post('/api/admin/add-user', async (req, res) => {
+// 5. Get All Users (List)
+app.get('/api/admin/users', async (req, res) => {
   try {
-    const { full_name, designation, email, mobile_no, role, password } = req.body;
-    const hash = await bcrypt.hash(password, 10);
-    const emp_id = 'CZD-' + role.toUpperCase().slice(0,3) + '-' + Math.floor(1000 + Math.random() * 9000);
-    await pool.query(
-      `INSERT INTO users (emp_id, full_name, designation, email, mobile_no, password_hash, role) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [emp_id, full_name, designation, email, mobile_no, hash, role]
+    const result = await pool.query(
+      `SELECT id, emp_id, full_name, designation, email, mobile_no, role FROM users ORDER BY id ASC`
     );
-    res.json({ success: true, message: 'User successfully add ho gaya!' });
+    res.json({ success: true, users: result.rows });
   } catch (err) {
-    if (err.code === '23505') return res.status(400).json({ success: false, message: 'Ye email pehle se registered hai.' });
-    res.status(500).json({ success: false, message: 'Server error' });
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Users fetch nahi ho paye' });
+  }
+});
+
+// 6. Delete User (Super Admin Protected)
+app.delete('/api/admin/delete-user/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Pehle user check karo
+    const userResult = await pool.query(`SELECT email, role FROM users WHERE id = $1`, [id]);
+    if (userResult.rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'User nahi mila' });
+    }
+
+    const targetUser = userResult.rows[0];
+    const protectedEmail = 'mdscomfortzone@gmail.com';
+
+    // Super Admin delete protection (Frontend + Backend dono par)
+    if (
+      targetUser.email?.toLowerCase() === protectedEmail.toLowerCase() ||
+      targetUser.role?.toLowerCase() === 'super_admin' ||
+      targetUser.role?.toLowerCase() === 'superadmin'
+    ) {
+      return res.status(403).json({ success: false, message: 'Super Admin account delete nahi ho sakta!' });
+    }
+
+    await pool.query(`DELETE FROM users WHERE id = $1`, [id]);
+    res.json({ success: true, message: 'User successfully delete ho gaya!' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Delete nahi ho paya' });
   }
 });
 

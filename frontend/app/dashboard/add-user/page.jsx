@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 
@@ -8,26 +8,59 @@ export default function AddUser() {
   const [formData, setFormData] = useState({
     full_name: '', designation: '', email: '', mobile_no: '', role: 'hr', password: ''
   });
+  const [users, setUsers] = useState([]);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  // Yahan se ': any' hata diya gaya hai
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://cz-salary-portal.onrender.com';
+
+  const fetchUsers = async () => {
+    try {
+      const res = await axios.get(`${apiUrl}/api/admin/users`);
+      setUsers(res.data.users || []);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage(''); setError('');
     try {
-      await axios.post('http://process.env.NEXT_PUBLIC_API_URL/api/admin/add-user', formData);
+      await axios.post(`${apiUrl}/api/admin/add-user`, formData);
       setMessage('✅ User successfully add ho gaya!');
       setFormData({ full_name: '', designation: '', email: '', mobile_no: '', role: 'hr', password: '' });
+      fetchUsers();
     } catch (err) {
-      // Yahan se bhi ': any' hata diya gaya hai
       setError(err.response?.data?.message || 'Error aaya');
+    }
+  };
+
+  const handleDelete = async (user) => {
+    const protectedEmail = 'mdscomfortzone@gmail.com';
+    if (user.email?.toLowerCase() === protectedEmail.toLowerCase() || user.role === 'super_admin') {
+      alert('❌ Ye Super Admin account delete nahi ho sakta!');
+      return;
+    }
+
+    if (!window.confirm(`Kya aap ${user.full_name} (${user.email}) ko delete karna chahte hain?`)) return;
+
+    try {
+      await axios.delete(`${apiUrl}/api/admin/delete-user/${user.id}`);
+      setMessage('🗑️ User delete ho gaya!');
+      fetchUsers();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Delete nahi ho paya');
     }
   };
 
   return (
     <div className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-2xl mx-auto bg-white rounded-xl shadow-lg p-8 border border-gray-200">
+      <div className="max-w-2xl mx-auto bg-white rounded-xl shadow-lg p-8 border border-gray-200 mb-8">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-extrabold text-gray-900">Add New User</h1>
           <button onClick={() => router.push('/dashboard')} className="text-blue-600 font-bold hover:underline">← Back</button>
@@ -104,6 +137,37 @@ export default function AddUser() {
             Add User
           </button>
         </form>
+      </div>
+
+      <div className="max-w-2xl mx-auto bg-white rounded-xl shadow-lg p-8 border border-gray-200">
+        <h2 className="text-xl font-bold text-gray-900 mb-4">Existing Users</h2>
+        {users.length === 0 ? (
+          <p className="text-gray-600">Koi user nahi mila.</p>
+        ) : (
+          <div className="space-y-3">
+            {users.map((user) => {
+              const isProtected = user.email?.toLowerCase() === 'mdscomfortzone@gmail.com' || user.role === 'super_admin';
+              return (
+                <div key={user.id} className="flex justify-between items-center border border-gray-200 p-4 rounded-lg">
+                  <div>
+                    <p className="font-bold text-gray-900">{user.full_name} <span className="text-xs text-blue-600">({user.role})</span></p>
+                    <p className="text-sm text-gray-600">{user.email} • {user.mobile_no}</p>
+                  </div>
+                  {isProtected ? (
+                    <span className="text-xs font-bold text-gray-400 bg-gray-100 px-3 py-1 rounded">Protected</span>
+                  ) : (
+                    <button
+                      onClick={() => handleDelete(user)}
+                      className="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-600"
+                    >
+                      Delete
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

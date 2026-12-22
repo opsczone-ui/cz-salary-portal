@@ -8,13 +8,31 @@ export default function Dashboard() {
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
+  const checkAuth = () => {
     const userData = localStorage.getItem('admin_user');
-    if (!userData) {
-      window.location.href = '/'; 
-    } else {
-      setUser(JSON.parse(userData));
+    const hasCookie = document.cookie.includes('admin_token=');
+    
+    if (!userData && !hasCookie) {
+      window.location.replace('/');
     }
-  }, []);
+  };
+
+  checkAuth();
+  window.addEventListener('pageshow', checkAuth);
+  window.addEventListener('popstate', checkAuth);
+
+  const userData = localStorage.getItem('admin_user');
+  if (!userData) {
+    window.location.replace('/');
+  } else {
+    setUser(JSON.parse(userData));
+  }
+
+  return () => {
+    window.removeEventListener('pageshow', checkAuth);
+    window.removeEventListener('popstate', checkAuth);
+  };
+}, []);
 
   const handleLogout = () => {
     localStorage.clear();
@@ -52,24 +70,25 @@ export default function Dashboard() {
       </nav>
 
       <div className="p-8 max-w-6xl mx-auto">
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white shadow-xl mb-8">
-          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white shadow-xl mb-8 flex justify-between items-center">
-  <div>
-    <h1 className="text-3xl font-extrabold mb-1">
-      Welcome, CZ Salary Portal
-    </h1>
-    <p className="text-blue-100">
-      {user.name} ({user.email})
-    </p>
-  </div>
-  <div className="text-right hidden md:block">
-    <p className="text-xs text-yellow-300 font-semibold uppercase tracking-widest">System Owner</p>
-    <span className="text-lg font-extrabold text-white tracking-wide">
-      M D SHAKEEL
-    </span>
-  </div>
-</div>
-<p className="text-blue-100">Manage your salary portal here.</p>        </div>
+                <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white shadow-xl mb-8">
+          <div className="flex justify-between items-center mb-4">
+            <div>
+              <h1 className="text-3xl font-extrabold mb-1">
+                Welcome, CZ Salary Portal
+              </h1>
+              <p className="text-blue-100">
+                {user.name} ({user.email})
+              </p>
+            </div>
+            <div className="text-right hidden md:block">
+              <p className="text-xs text-yellow-300 font-semibold uppercase tracking-widest">System Owner</p>
+              <span className="text-lg font-extrabold text-white tracking-wide">
+                M D SHAKEEL
+              </span>
+            </div>
+          </div>
+          <p className="text-blue-100">Manage your salary portal here.</p>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
