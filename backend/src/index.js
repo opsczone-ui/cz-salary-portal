@@ -415,7 +415,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     
     doc.text(`RIDER ID: ${p.rider_id}`, 30, detailsY);
     doc.font('Helvetica-Bold').fontSize(10)
-   .text(`RIDER NAME: ${p.rider_name}`, 30, y + 35, { width: 300, ellipsis: true });
+   .text(`RIDER NAME: ${p.rider_name}`, 30, detailsY + 15, { width: 300, ellipsis: true });
     doc.text(`DESIGNATION: Bike Rider`, 30, detailsY + 30);
 
     doc.text(`MONTH/YEAR: ${p.month_label}`, 300, detailsY);
