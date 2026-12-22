@@ -327,12 +327,10 @@ app.post('/api/rider/login', async (req, res) => {
   }
 });
 
-// 7. Rider Payslips Fetch (With Active Status Lock)
 app.get('/api/rider/payslips/:riderId', async (req, res) => {
   try {
     const riderId = req.params.riderId;
 
-    // 1) Latest status check karo
     const statusResult = await pool.query(
       `SELECT staff_sheet_status FROM payslips 
        WHERE rider_id = $1 ORDER BY created_at DESC LIMIT 1`,
@@ -354,12 +352,7 @@ app.get('/api/rider/payslips/:riderId', async (req, res) => {
        FROM payslips WHERE rider_id = $1 ORDER BY created_at DESC`, 
       [riderId]
     );
-    console.log('ABOUT TO SEND LOGIN SUCCESS:', result.rows[0].rider_id);
 
-    res.json({ 
-      success: true, 
-      rider: { rider_id: result.rows[0].rider_id, name: result.rows[0].rider_name } 
-    });
     res.json({ success: true, payslips: result.rows });
 
   } catch (err) { 
