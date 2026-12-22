@@ -409,25 +409,33 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     doc.fillColor('white').fontSize(20).font('Helvetica-Bold').text('SALARY SLIP', 30, 45, { align: 'center' });
     doc.fontSize(10).font('Helvetica').text(`-- ${p.month_label} --`, 30, 90, { align: 'center' });
     
-                // --- EMPLOYEE DETAILS ---
-    doc.fillColor('black').fontSize(10).font('Helvetica-Bold');
+            // --- EMPLOYEE DETAILS ---
+    doc.fillColor('black').fontSize(9).font('Helvetica-Bold');
     const detailsY = 120;
     
-    // LEFT SIDE
+    // LEFT SIDE — auto-fit rider name in single line
     doc.text(`RIDER ID: ${p.rider_id}`, 30, detailsY);
-    doc.font('Helvetica-Bold').fontSize(10)
-       .text(`RIDER NAME: ${p.rider_name}`, 30, detailsY + 16, { width: 345, lineBreak: false });
-    doc.font('Helvetica-Bold').fontSize(10)
-       .text(`DESIGNATION: Bike Rider`, 30, detailsY + 32);
+    
+    const nameText = `RIDER NAME: ${p.rider_name}`;
+    let nameFontSize = 10;
+    doc.font('Helvetica-Bold').fontSize(nameFontSize);
+    while (doc.widthOfString(nameText) > 330 && nameFontSize > 6) {
+      nameFontSize -= 0.5;
+      doc.fontSize(nameFontSize);
+    }
+    doc.text(nameText, 30, detailsY + 15, { lineBreak: false });
+    
+    doc.font('Helvetica-Bold').fontSize(9)
+       .text(`DESIGNATION: Bike Rider`, 30, detailsY + 30);
 
-    // RIGHT SIDE — left-aligned at x=380, same size 10
-    doc.font('Helvetica-Bold').fontSize(10)
+        // RIGHT SIDE — left-aligned at x=380
+    doc.font('Helvetica-Bold').fontSize(9)
        .text(`MONTH/YEAR: ${p.month_label}`, 380, detailsY);
-    doc.text(`WORKING CITY: ${p.city || 'Dubai'}`, 380, detailsY + 16);
-    doc.text(`COMPLETED DELIVERIES: ${p.completed_deliveries || '0'}`, 380, detailsY + 32);
+    doc.text(`WORKING CITY: ${p.city || 'Dubai'}`, 380, detailsY + 15);
+    doc.text(`COMPLETED DELIVERIES: ${p.completed_deliveries || '0'}`, 380, detailsY + 30);
 
     // Divider line
-    doc.moveTo(30, detailsY + 48).lineTo(565, detailsY + 48).stroke('#e5e7eb');
+    doc.moveTo(30, detailsY + 45).lineTo(565, detailsY + 45).stroke('#e5e7eb');
 
         // --- TABLE HEADERS ---
 const tableY = 180;
