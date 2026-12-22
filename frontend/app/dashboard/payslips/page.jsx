@@ -11,10 +11,27 @@ export default function Payslips() {
   const handleLogout = () => {
     localStorage.clear();
     document.cookie = "admin_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    window.location.href = '/';
+    window.location.replace('/');
   };
 
   useEffect(() => {
+    const checkAuth = () => {
+      const userData = localStorage.getItem('admin_user');
+      const hasCookie = document.cookie.includes('admin_token=');
+      if (!userData && !hasCookie) {
+        window.location.replace('/');
+      }
+    };
+
+    const handlePageShow = (e) => {
+      if (e.persisted) window.location.reload();
+      checkAuth();
+    };
+
+    checkAuth();
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('popstate', checkAuth);
+
     const fetchPayslips = async () => {
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
@@ -28,9 +45,14 @@ export default function Payslips() {
       }
     };
     fetchPayslips();
+
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('popstate', checkAuth);
+    };
   }, []);
 
-  // Search Bar Logic (yahan se ': any' hata diya hai)
+  // Search Bar Logic
   const handleSearch = (e) => {
     const value = e.target.value.toLowerCase();
     setSearch(value);

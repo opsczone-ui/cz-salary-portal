@@ -23,8 +23,30 @@ export default function AddUser() {
     }
   };
 
-  useEffect(() => {
+      useEffect(() => {
+    const checkAuth = () => {
+      const userData = localStorage.getItem('admin_user');
+      const hasCookie = document.cookie.includes('admin_token=');
+      if (!userData && !hasCookie) {
+        window.location.replace('/');
+      }
+    };
+
+    const handlePageShow = (e) => {
+      if (e.persisted) window.location.reload();
+      checkAuth();
+    };
+
+    checkAuth();
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('popstate', checkAuth);
+
     fetchUsers();
+
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('popstate', checkAuth);
+    };
   }, []);
 
   const handleSubmit = async (e) => {

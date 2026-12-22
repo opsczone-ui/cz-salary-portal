@@ -7,32 +7,37 @@ export default function Dashboard() {
   const [showModal, setShowModal] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  useEffect(() => {
-  const checkAuth = () => {
+    useEffect(() => {
+    const checkAuth = () => {
+      const userData = localStorage.getItem('admin_user');
+      const hasCookie = document.cookie.includes('admin_token=');
+      
+      if (!userData && !hasCookie) {
+        window.location.replace('/');
+      }
+    };
+
+    const handlePageShow = (e: any) => {
+      if (e.persisted) window.location.reload();
+      checkAuth();
+    };
+
+    checkAuth();
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('popstate', checkAuth);
+
     const userData = localStorage.getItem('admin_user');
-    const hasCookie = document.cookie.includes('admin_token=');
-    
-    if (!userData && !hasCookie) {
+    if (!userData) {
       window.location.replace('/');
+    } else {
+      setUser(JSON.parse(userData));
     }
-  };
 
-  checkAuth();
-  window.addEventListener('pageshow', checkAuth);
-  window.addEventListener('popstate', checkAuth);
-
-  const userData = localStorage.getItem('admin_user');
-  if (!userData) {
-    window.location.replace('/');
-  } else {
-    setUser(JSON.parse(userData));
-  }
-
-  return () => {
-    window.removeEventListener('pageshow', checkAuth);
-    window.removeEventListener('popstate', checkAuth);
-  };
-}, []);
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('popstate', checkAuth);
+    };
+  }, []);
 
   const handleLogout = () => {
     localStorage.clear();
