@@ -67,7 +67,7 @@ export default function RiderLogin() {
         {step === 1 && (
           <div className="space-y-4">
             <input
-              type="text" placeholder="Enter Rider ID (e.g. 1963248)"
+              type="text" placeholder="Enter Rider ID (1234567)"
               value={riderId} onChange={(e) => setRiderId(e.target.value)}
               className="w-full bg-white/20 border border-white/30 rounded-xl px-4 py-3 text-white placeholder-gray-300 focus:outline-none" required
             />
