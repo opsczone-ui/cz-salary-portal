@@ -31,10 +31,13 @@ export default function RiderLogin() {
       console.error(err);
 
       // 403 = Non-active rider
-      if (err.response && err.response.status === 403) {
-        alert(err.response.data?.message || 'Aapka account active nahi hai. Salary slip dekhne ke liye admin se contact karein.');
-        return;
-      }
+if (err.response && err.response.status === 403) {
+  alert(
+    'Aapka account active nahi hai. Salary slip dekhne ke liye admin se contact karein.\n\n' +
+    'Your account is not active. Please contact admin to view your salary slip.'
+  );
+  return;
+}
 
       // 401 = Galat security code
       if (err.response && err.response.status === 401) {
