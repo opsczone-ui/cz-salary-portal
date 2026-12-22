@@ -662,4 +662,24 @@ app.post('/api/admin/approve-photo', async (req, res) => {
     res.status(500).json({ success: false, message: 'Server error' });
   }
 });
+// 12. Admin: Add User
+app.post('/api/admin/add-user', async (req, res) => {
+  try {
+    const { full_name, designation, email, mobile_no, role, password } = req.body;
+    const hash = await bcrypt.hash(password, 10);
+    const emp_id = 'CZD-' + role.toUpperCase().slice(0, 3) + '-' + Math.floor(1000 + Math.random() * 9000);
+    
+    await pool.query(
+      `INSERT INTO users (emp_id, full_name, designation, email, mobile_no, password_hash, role) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [emp_id, full_name, designation, email, mobile_no, hash, role]
+    );
+    res.json({ success: true, message: 'User successfully add ho gaya!' });
+  } catch (err) {
+    console.error(err);
+    if (err.code === '23505') {
+      return res.status(400).json({ success: false, message: 'Ye email pehle se registered hai.' });
+    }
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
 app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
