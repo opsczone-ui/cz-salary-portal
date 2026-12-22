@@ -416,7 +416,7 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     // LEFT SIDE (poora naam, wrap ke bina - fontSize chhota)
     doc.text(`RIDER ID: ${p.rider_id}`, 30, detailsY);
     doc.font('Helvetica-Bold').fontSize(7.5)
-       .text(`RIDER NAME: ${p.rider_name}`, 30, detailsY + 15, { width: 270, lineBreak: false });
+   .text(`RIDER NAME: ${p.rider_name}`, 30, detailsY + 15, { width: 270, height: 12, ellipsis: true });
     doc.font('Helvetica-Bold').fontSize(9)
        .text(`DESIGNATION: Bike Rider`, 30, detailsY + 30);
 
