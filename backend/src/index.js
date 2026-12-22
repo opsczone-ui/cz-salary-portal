@@ -409,24 +409,24 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     doc.fillColor('white').fontSize(20).font('Helvetica-Bold').text('SALARY SLIP', 30, 45, { align: 'center' });
     doc.fontSize(10).font('Helvetica').text(`-- ${p.month_label} --`, 30, 90, { align: 'center' });
     
-        // --- EMPLOYEE DETAILS ---
+            // --- EMPLOYEE DETAILS ---
     doc.fillColor('black').fontSize(9).font('Helvetica-Bold');
     const detailsY = 120;
     
-    // LEFT SIDE
+    // LEFT SIDE (single line, no wrap)
     doc.text(`RIDER ID: ${p.rider_id}`, 30, detailsY);
-    doc.font('Helvetica-Bold').fontSize(10)
-       .text(`RIDER NAME: ${p.rider_name}`, 30, detailsY + 15, { width: 250, ellipsis: true });
-    doc.text(`DESIGNATION: Bike Rider`, 30, detailsY + 45);
+    doc.font('Helvetica-Bold').fontSize(9)
+       .text(`RIDER NAME: ${p.rider_name}`, 30, detailsY + 15, { width: 330, ellipsis: true });
+    doc.text(`DESIGNATION: Bike Rider`, 30, detailsY + 30);
 
-    // RIGHT SIDE (Right-aligned)
-    doc.font('Helvetica-Bold').fontSize(10)
-       .text(`MONTH/YEAR: ${p.month_label}`, 300, detailsY, { width: 265, align: 'right' });
-    doc.text(`WORKING CITY: ${p.city || 'Dubai'}`, 300, detailsY + 20, { width: 265, align: 'right' });
-    doc.text(`COMPLETED DELIVERIES: ${p.completed_deliveries || '0'}`, 300, detailsY + 40, { width: 265, align: 'right' });
+    // RIGHT SIDE (right-aligned, x=400 se start)
+    doc.font('Helvetica-Bold').fontSize(9)
+       .text(`MONTH/YEAR: ${p.month_label}`, 400, detailsY, { width: 165, align: 'right' });
+    doc.text(`WORKING CITY: ${p.city || 'Dubai'}`, 400, detailsY + 15, { width: 165, align: 'right' });
+    doc.text(`COMPLETED DELIVERIES: ${p.completed_deliveries || '0'}`, 400, detailsY + 30, { width: 165, align: 'right' });
 
-    // Divider line (neeche, taaki 2-line name ke baad bhi na chhuye)
-    doc.moveTo(30, detailsY + 65).lineTo(565, detailsY + 65).stroke('#e5e7eb');
+    // Divider line
+    doc.moveTo(30, detailsY + 45).lineTo(565, detailsY + 45).stroke('#e5e7eb');
 
         // --- TABLE HEADERS ---
 const tableY = 180;
