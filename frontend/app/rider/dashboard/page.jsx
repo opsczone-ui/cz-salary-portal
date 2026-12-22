@@ -16,7 +16,7 @@ export default function RiderDashboard() {
   };
 
   useEffect(() => {
-    const riderInfo = localStorage.getItem('rider_info');
+    const riderInfo = localStorage.getItem('rider');
     if (!riderInfo) {
       window.location.href = '/rider';
       return;
