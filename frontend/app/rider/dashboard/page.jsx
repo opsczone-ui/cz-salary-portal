@@ -13,14 +13,25 @@ export default function RiderDashboard() {
 
   // Logout function
   const handleLogout = () => {
-    localStorage.clear();
-    window.location.href = '/rider';
-  };
+  localStorage.clear();
+  window.location.replace('/rider');
+};
 
-  useEffect(() => {
+    useEffect(() => {
+    const checkAuth = () => {
+      const riderInfo = localStorage.getItem('rider');
+      if (!riderInfo) {
+        window.location.replace('/rider');
+      }
+    };
+
+    // Back button / browser cache se page khulne par check karega
+    window.addEventListener('pageshow', checkAuth);
+    window.addEventListener('popstate', checkAuth);
+
     const riderInfo = localStorage.getItem('rider');
     if (!riderInfo) {
-      window.location.href = '/rider';
+      window.location.replace('/rider');
       return;
     }
     const parsedRider = JSON.parse(riderInfo);
@@ -61,6 +72,11 @@ export default function RiderDashboard() {
       }
     };
     fetchPayslips();
+
+    return () => {
+      window.removeEventListener('pageshow', checkAuth);
+      window.removeEventListener('popstate', checkAuth);
+    };
   }, []);
 
   if (loading) return <div className="min-h-screen bg-gray-100 flex items-center justify-center text-xl font-bold">Loading Dashboard...</div>;
