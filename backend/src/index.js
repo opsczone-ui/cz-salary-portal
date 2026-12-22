@@ -413,14 +413,14 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     doc.fillColor('black').fontSize(9).font('Helvetica-Bold');
     const detailsY = 120;
     
-    // LEFT SIDE (fixed 3 lines, no overlap)
+    // LEFT SIDE (poora naam, wrap ke bina - fontSize chhota)
     doc.text(`RIDER ID: ${p.rider_id}`, 30, detailsY);
-    doc.font('Helvetica-Bold').fontSize(8.5)
-       .text(`RIDER NAME: ${p.rider_name}`, 30, detailsY + 14, { width: 250, height: 14, ellipsis: true });
+    doc.font('Helvetica-Bold').fontSize(7.5)
+       .text(`RIDER NAME: ${p.rider_name}`, 30, detailsY + 15, { width: 270, lineBreak: false });
     doc.font('Helvetica-Bold').fontSize(9)
        .text(`DESIGNATION: Bike Rider`, 30, detailsY + 30);
 
-    // RIGHT SIDE (x=300, right-aligned)
+    // RIGHT SIDE (x=300, right-aligned, sab ek line me)
     doc.font('Helvetica-Bold').fontSize(9)
        .text(`MONTH/YEAR: ${p.month_label}`, 300, detailsY, { width: 265, align: 'right' });
     doc.text(`WORKING CITY: ${p.city || 'Dubai'}`, 300, detailsY + 15, { width: 265, align: 'right' });
