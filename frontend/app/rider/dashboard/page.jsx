@@ -78,19 +78,21 @@ export default function RiderDashboard() {
                 <span className="text-xl font-bold">{rider.name ? rider.name.charAt(0) : 'R'}</span>
               )}
             </div>
-            <div>
-              <h1 className="font-bold text-lg leading-tight">{rider.name}</h1>
-              <p className="text-xs text-green-200">Rider ID: {rider.rider_id}</p>
-            </div>
-          </div>
+            <div className="max-w-[220px] md:max-w-[300px]">
+  <h1 className="font-bold text-sm md:text-base leading-tight break-words">
+    {rider.name}
+  </h1>
+  <p className="text-xs text-green-200 mt-0.5">Rider ID: {rider.rider_id}</p>
+</div>
+</div>
 
-          {/* Center: Owner Name */}
-          <div className="absolute left-1/2 transform -translate-x-1/2 text-center hidden md:block">
-            <p className="text-xs text-yellow-300 font-semibold uppercase tracking-widest">System Owner</p>
-            <span className="text-lg font-extrabold text-white tracking-wide">
-              M D SHAKEEL
-            </span>
-          </div>
+{/* Center: Owner Name */}
+<div className="text-center hidden md:block mr-4">
+  <p className="text-xs text-yellow-300 font-semibold uppercase tracking-widest">System Owner</p>
+  <span className="text-lg font-extrabold text-white tracking-wide">
+    M D SHAKEEL
+  </span>
+</div>
 
           {/* Right Side: Logout Button */}
           <div>
