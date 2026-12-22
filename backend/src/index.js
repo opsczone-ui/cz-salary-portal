@@ -413,19 +413,10 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
     doc.fillColor('black').fontSize(10).font('Helvetica-Bold');
     const detailsY = 120;
     
-    // LEFT SIDE — auto-fit rider name (same 10 size, lamba ho toh fit)
+    // LEFT SIDE
+    doc.text(`RIDER ID: ${p.rider_id}`, 30, detailsY);
     doc.font('Helvetica-Bold').fontSize(10)
-       .text(`RIDER ID: ${p.rider_id}`, 30, detailsY);
-    
-    const nameText = `RIDER NAME: ${p.rider_name}`;
-    let nameFontSize = 10;
-    doc.font('Helvetica-Bold').fontSize(nameFontSize);
-    while (doc.widthOfString(nameText) > 330 && nameFontSize > 6) {
-      nameFontSize -= 0.5;
-      doc.fontSize(nameFontSize);
-    }
-    doc.text(nameText, 30, detailsY + 16, { lineBreak: false });
-    
+       .text(`RIDER NAME: ${p.rider_name}`, 30, detailsY + 16, { width: 345, lineBreak: false });
     doc.font('Helvetica-Bold').fontSize(10)
        .text(`DESIGNATION: Bike Rider`, 30, detailsY + 32);
 
