@@ -249,7 +249,7 @@ return `(${Array.from({length: 44}, (_, i) => `$${offset + i + 1}`).join(',')})`
       successCount = payslipsData.length;
     }
 
-    res.json({ success: true, message: `${successCount} payslips successfully upload ho gayi!` });
+    res.json({ success: true, message: `${count} payslips successfully upload ho gayi! / ${count} payslips have been successfully uploaded!` });
 
   } catch (err) { 
     console.error("UPLOAD ERROR:", err);
