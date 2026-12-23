@@ -251,12 +251,13 @@ app.get('/api/admin/download-history', async (req, res) => {
     const result = await pool.query(`
       SELECT DISTINCT ON (d.rider_id)
         d.rider_id,
-        p.rider_name,
+        r.rider_name,
         p.month_label,
         p.net_salary_payable,
         d.downloaded_at
       FROM payslip_downloads d
       JOIN payslips p ON p.id = d.payslip_id
+      JOIN riders r ON p.rider_id = r.rider_id
       ORDER BY d.rider_id, d.downloaded_at DESC
     `);
     res.json({ success: true, history: result.rows });
