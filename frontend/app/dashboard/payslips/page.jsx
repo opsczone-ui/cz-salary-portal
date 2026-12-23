@@ -35,9 +35,9 @@ export default function Payslips() {
     const fetchPayslips = async () => {
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-        const res = await axios.get(`${apiUrl}/api/admin/payslips`);
-        setPayslips(res.data.payslips || []);
-        setFilteredPayslips(res.data.payslips || []);
+        const res = await axios.get(`${apiUrl}/api/admin/download-history`);
+        setPayslips(res.data.history || []);
+        setFilteredPayslips(res.data.history || []);
       } catch (err) {
         console.error(err);
       } finally {

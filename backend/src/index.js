@@ -245,7 +245,26 @@ app.get('/api/admin/payslips', async (req, res) => {
     res.json({ success: true, payslips: result.rows });
   } catch (err) { res.status(500).json({ success: false, message: 'Server error' }); }
 });
-
+// Admin: Payslip Download History
+app.get('/api/admin/download-history', async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT DISTINCT ON (d.rider_id)
+        d.rider_id,
+        p.rider_name,
+        p.month_label,
+        p.net_salary_payable,
+        d.downloaded_at
+      FROM payslip_downloads d
+      JOIN payslips p ON p.id = d.payslip_id
+      ORDER BY d.rider_id, d.downloaded_at DESC
+    `);
+    res.json({ success: true, history: result.rows });
+  } catch (err) {
+    console.error('HISTORY ERROR:', err);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
 // 5. Get All Users (List)
 app.get('/api/admin/users', async (req, res) => {
   try {
@@ -406,13 +425,19 @@ app.get('/api/rider/payslip/:id/pdf', async (req, res) => {
 
     const p = result.rows[0];
 
-    // ✅ Active status check
+        // ✅ Active status check (Hinglish + English)
     if (String(p.staff_sheet_status || '').trim().toLowerCase() !== 'active') {
       return res.status(403).json({ 
         success: false, 
-        message: 'Aapka account active nahi hai. Salary slip download nahi kar sakte.' 
+        message: 'Aapka account active nahi hai. Salary slip download nahi kar sakte. / Your account is not active. You cannot download the salary slip.' 
       });
     }
+
+    // ✅ Download history record karo
+    await pool.query(
+      `INSERT INTO payslip_downloads (rider_id, payslip_id) VALUES ($1, $2)`,
+      [p.rider_id, p.id]
+    );
 
     const doc = new PDFDocument({ margin: 30, size: 'A4' });
     
