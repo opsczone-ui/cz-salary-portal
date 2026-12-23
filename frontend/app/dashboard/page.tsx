@@ -45,7 +45,7 @@ export default function Dashboard() {
     window.location.replace('/'); 
   };
 
-    const handleFileUpload = async (e: any) => {
+  const handleFileUpload = async (e: any) => {
     const file = e.target.files[0];
     if (!file) return;
     const formData = new FormData();
@@ -53,8 +53,7 @@ export default function Dashboard() {
     setUploading(true);
     try {
       const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/upload-excel`, formData);
-      const msg = res.data.message || '';
-      alert(`${msg} / Upload successful!`);
+      alert(res.data.message);
       setShowModal(false);
     } catch (err) {
       alert('Upload fail ho gaya. Backend check karein.');
