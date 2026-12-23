@@ -57,7 +57,7 @@ export default function AdminLogin() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full bg-white/20 border border-white/30 rounded-xl px-4 py-3 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400"
-              placeholder="admin@comfortzone.ae"
+              placeholder="Enter your email id"
               required
             />
           </div>
@@ -70,7 +70,7 @@ export default function AdminLogin() {
       value={password}
       onChange={(e) => setPassword(e.target.value)}
       className="w-full bg-white/20 border border-white/30 rounded-xl px-4 py-3 pr-12 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400"
-      placeholder="••••••••"
+      placeholder="Enter your password"
       required
     />
     <button
