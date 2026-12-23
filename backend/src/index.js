@@ -59,26 +59,27 @@ app.post('/api/admin/upload-excel', upload.single('file'), async (req, res) => {
       for (let key in row) {
         cleanRow[key.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()] = row[key];
       }
-            // ✅ Duplicate month check (sirf pehli row par)
       if (!checkedDuplicate) {
-        const monthVal = cleanRow['month'] || '';
-        const yearVal = cleanRow['year'] || '';
-        const monthLabel = `${monthVal}-${yearVal}`.trim(); // jaise "Aug-26"
+  const monthVal = cleanRow['month'] || '';
+  const yearVal = cleanRow['year'] || '';
+  const monthLabel = `${monthVal}-${yearVal}`.trim();
 
-        if (monthLabel) {
-          const existing = await pool.query(
-            'SELECT 1 FROM payslips WHERE month_label = $1 LIMIT 1',
-            [monthLabel]
-          );
-          if (existing.rows.length > 0) {
-            return res.status(400).json({
-              success: false,
-              message: `${monthLabel} ki file pehle se hi upload hai. / ${monthLabel} file is already uploaded.`
-            });
-          }
-        }
-        checkedDuplicate = true;
-      }
+  console.log('DUP CHECK — monthVal:', monthVal, 'yearVal:', yearVal, 'monthLabel:', monthLabel);
+
+  if (monthLabel) {
+    const existing = await pool.query(
+      'SELECT 1 FROM payslips WHERE month_label = $1 LIMIT 1',
+      [monthLabel]
+    );
+    if (existing.rows.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: `${monthLabel} ki file pehle se hi upload hai. / ${monthLabel} file is already uploaded.`
+      });
+    }
+  }
+  checkedDuplicate = true;
+}
       // Debug ke liye: saare keys aur Wallet Paid ki value check karein
       console.log("All Keys:", Object.keys(cleanRow));
       console.log("Wallet Paid Value:", cleanRow['walletpaiddistanceinctive'] || cleanRow['walletpaiddistanceincentive']);
